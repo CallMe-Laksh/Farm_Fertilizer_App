@@ -1,36 +1,4 @@
-/**
- * CropHelper Frontend MVP — Main Application Logic
- * =========================================================================
- * EXPECTED PYTHON BACKEND JSON SCHEMAS (Gemini API integration)
- *
- * 1) POST /analyze-crop  (multipart/form-data)
- *    Request fields:
- *      - image: File (leaf photo uploaded by user)
- *      - language: "en" | "hi" | "kn"
- *    Expected JSON Response:
- *      {
- *        "language": "en",
- *        "crop_name": "Maize (Corn)",
- *        "issue_detected": "Possible Nitrogen Deficiency",
- *        "recommended_fertilizer": "Urea (46% N) or Well-rotted Vermicompost",
- *        "application_tip": "Side-dress 5-7 cm from stem on moist soil...",
- *        "simple_explanation": "Older lower leaves turn pale yellow..."
- *      }
- *
- * 2) POST /ask-helper  (application/json)
- *    Request body:
- *      {
- *        "language": "en" | "hi" | "kn",
- *        "question": "When should I apply?",
- *        "diagnosis": { ...last diagnosis JSON or null }
- *      }
- *    Expected JSON Response:
- *      {
- *        "language": "en",
- *        "answer": "Apply fertilizer in the early morning or cool evening..."
- *      }
- * =========================================================================
- */
+
 
 (function () {
   "use strict";
@@ -49,9 +17,21 @@
     isAnalyzing: false,
   };
 
+  // Primary top-bar language buttons vs extra languages inside the "+" menu
+  const PRIMARY_LANGS = new Set(["en", "hi"]);
+  const EXTRA_LANG_LABELS = {
+    ne: "NE +",
+    ta: "TA +",
+    ar: "AR +",
+  };
+
   // DOM References
   const el = {
-    langButtons: document.querySelectorAll(".lang-btn"),
+    langButtons: document.querySelectorAll(".lang-btn[data-lang]"),
+    moreLangBtn: document.getElementById("moreLangBtn"),
+    moreLangLabel: document.getElementById("moreLangLabel"),
+    moreLangMenu: document.getElementById("moreLangMenu"),
+    moreLangItems: document.querySelectorAll(".lang-menu-item[data-lang]"),
     photoInput: document.getElementById("photoInput"),
     previewImage: document.getElementById("previewImage"),
     previewPlaceholder: document.getElementById("previewPlaceholder"),
@@ -78,9 +58,16 @@
     return dict[key] || TRANSLATIONS.en[key] || key;
   }
 
+  // Close the "+" more languages dropdown menu
+  function closeMoreLangMenu() {
+    el.moreLangMenu.classList.add("hidden");
+    el.moreLangBtn.setAttribute("aria-expanded", "false");
+  }
+
   // Update all text and placeholders based on state.language
   function applyTranslations() {
     document.documentElement.lang = state.language;
+    document.documentElement.dir = state.language === "ar" ? "rtl" : "ltr";
 
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.getAttribute("data-i18n");
@@ -100,6 +87,19 @@
       const isActive = btn.getAttribute("data-lang") === state.language;
       btn.classList.toggle("active", isActive);
       btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    // Reflect active extra language on the "+" menu button
+    const isExtraActive = !PRIMARY_LANGS.has(state.language);
+    el.moreLangBtn.classList.toggle("active", isExtraActive);
+    el.moreLangBtn.classList.toggle("has-extra", isExtraActive);
+    el.moreLangLabel.textContent = isExtraActive
+      ? (EXTRA_LANG_LABELS[state.language] || "+")
+      : "+";
+
+    el.moreLangItems.forEach((item) => {
+      const isActive = item.getAttribute("data-lang") === state.language;
+      item.classList.toggle("active", isActive);
     });
 
     // If a diagnosis card is currently visible and comes from mock data, re-render in new language
@@ -301,16 +301,16 @@
     }
 
     const q = questionText.toLowerCase();
-    if (q.includes("when") || q.includes("time") || q.includes("कब") || q.includes("ಯಾವಾಗ")) {
+    if (q.includes("when") || q.includes("time") || q.includes("कब") || q.includes("कहिले") || q.includes("எப்போது") || q.includes("متى")) {
       return MOCK_HELPER_REPLIES.when_to_apply;
     }
-    if (q.includes("organic") || q.includes("compost") || q.includes("जैविक") || q.includes("ಸಾವಯವ")) {
+    if (q.includes("organic") || q.includes("compost") || q.includes("जैविक") || q.includes("இயற்கை") || q.includes("عضوي")) {
       return MOCK_HELPER_REPLIES.organic_option;
     }
-    if (q.includes("how much") || q.includes("dose") || q.includes("amount") || q.includes("मात्रा") || q.includes("ಪ್ರಮಾಣ")) {
+    if (q.includes("how much") || q.includes("dose") || q.includes("amount") || q.includes("मात्रा") || q.includes("எவ்வளவு") || q.includes("الكمية")) {
       return MOCK_HELPER_REPLIES.dosage;
     }
-    if (q.includes("water") || q.includes("irriga") || q.includes("पानी") || q.includes("ನೀರು")) {
+    if (q.includes("water") || q.includes("irriga") || q.includes("पानी") || q.includes("தண்ணீர்") || q.includes("الري") || q.includes("ماء")) {
       return MOCK_HELPER_REPLIES.watering;
     }
 
@@ -319,15 +319,49 @@
 
   // Wire up event listeners
   function init() {
-    // Language switcher
+    // Primary language switcher buttons (EN, हिन्दी)
     el.langButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextLang = btn.getAttribute("data-lang");
         if (nextLang && TRANSLATIONS[nextLang]) {
           state.language = nextLang;
+          closeMoreLangMenu();
           applyTranslations();
         }
       });
+    });
+
+    // "+" More languages toggle button
+    el.moreLangBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const isHidden = el.moreLangMenu.classList.contains("hidden");
+      el.moreLangMenu.classList.toggle("hidden", !isHidden);
+      el.moreLangBtn.setAttribute("aria-expanded", String(isHidden));
+    });
+
+    // Additional language options inside the "+" menu (Nepali, Tamil, Arabic)
+    el.moreLangItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        const nextLang = item.getAttribute("data-lang");
+        if (nextLang && TRANSLATIONS[nextLang]) {
+          state.language = nextLang;
+          closeMoreLangMenu();
+          applyTranslations();
+        }
+      });
+    });
+
+    // Close menu when clicking outside or pressing Escape
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".lang-more")) {
+        closeMoreLangMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeMoreLangMenu();
+      }
     });
 
     // Photo capture/upload
