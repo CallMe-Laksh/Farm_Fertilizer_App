@@ -1,1 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1b4d2e" />
+  <title>CropHelper — Fertilizer Finder &amp; Leaf Check</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar: App Branding & Language Switcher -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">CropHelper</h1>
+          <p class="brand-subtitle" data-i18n="appSubtitle">Fertilizer Finder &amp; Leaf Check</p>
+        </div>
+      </div>
+
+      <nav class="lang-switcher" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <!-- Step 1: Photo Capture / Upload -->
+      <section class="card" aria-labelledby="uploadHeading">
+        <div class="section-head">
+          <span class="step-badge">1</span>
+          <h2 id="uploadHeading" data-i18n="uploadTitle">Take or Upload a Leaf Photo</h2>
+        </div>
+        <p class="section-hint" data-i18n="uploadHint">
+          Hold the phone close to a single leaf in bright daylight for the best check.
+        </p>
+
+        <!-- Hidden native file input supporting mobile camera capture -->
+        <input
+          type="file"
+          id="photoInput"
+          class="sr-only"
+          accept="image/*"
+          capture="environment"
+        />
+
+        <!-- Live Image Preview Box -->
+        <div class="preview-frame" id="previewFrame">
+          <div class="preview-placeholder" id="previewPlaceholder">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+            <p data-i18n="noPhotoText">No photo selected yet</p>
+          </div>
+          <img id="previewImage" class="preview-img hidden" alt="Selected crop leaf preview" />
+          <span id="sampleBadge" class="sample-badge hidden" data-i18n="sampleBadge">Sample Photo</span>
+        </div>
+
+        <!-- Inline Status / Validation Message -->
+        <p id="statusMessage" class="status-message hidden" role="alert"></p>
+
+        <!-- Primary Action Buttons -->
+        <div class="button-stack">
+          <label for="photoInput" class="btn btn-secondary" data-i18n="choosePhotoBtn">
+            Take / Choose Photo
+          </label>
+          <button type="button" id="trySampleBtn" class="btn btn-outline" data-i18n="trySampleBtn">
+            Try Sample Photo
+          </button>
+          <button type="button" id="analyzeBtn" class="btn btn-primary">
+            <span class="btn-label" data-i18n="analyzeBtn">Analyze Crop</span>
+            <span class="spinner hidden" id="analyzeSpinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2: Diagnosis Result Card -->
+      <section class="card result-card hidden" id="resultCard" aria-labelledby="resultHeading" aria-live="polite">
+        <div class="section-head">
+          <span class="step-badge step-badge-success">2</span>
+          <h2 id="resultHeading" data-i18n="resultTitle">Diagnosis Result</h2>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="result-label" data-i18n="labelCropName">Crop</span>
+            <p class="result-value" id="resCropName">—</p>
+          </div>
+          <div class="result-item">
+            <span class="result-label" data-i18n="labelIssueDetected">Issue Detected</span>
+            <p class="result-value result-issue" id="resIssueDetected">—</p>
+          </div>
+        </div>
+
+        <div class="highlight-box">
+          <span class="result-label" data-i18n="labelRecommendedFertilizer">Recommended Fertilizer</span>
+          <p class="highlight-value" id="resFertilizer">—</p>
+        </div>
+
+        <div class="info-block">
+          <h3 class="info-heading" data-i18n="labelApplicationTip">Application Tip</h3>
+          <p class="info-text" id="resApplicationTip">—</p>
+        </div>
+
+        <div class="info-block">
+          <h3 class="info-heading" data-i18n="labelSimpleExplanation">Simple Explanation</h3>
+          <p class="info-text" id="resSimpleExplanation">—</p>
+        </div>
+      </section>
+
+      <!-- Step 3: Crop Helper Quick Questions & Chat -->
+      <section class="card" aria-labelledby="helperHeading">
+        <div class="section-head">
+          <span class="step-badge">3</span>
+          <h2 id="helperHeading" data-i18n="helperTitle">Ask Crop Helper</h2>
+        </div>
+        <p class="section-hint" data-i18n="helperHint">
+          Tap a quick question or type your own to get simple follow-up advice.
+        </p>
+
+        <!-- Quick-question chips -->
+        <div class="chip-group" id="quickChips" role="group" aria-label="Quick questions">
+          <button type="button" class="chip" data-topic="when_to_apply" data-i18n="chipWhenToApply">
+            When should I apply?
+          </button>
+          <button type="button" class="chip" data-topic="organic_option" data-i18n="chipOrganicOption">
+            Organic option?
+          </button>
+          <button type="button" class="chip" data-topic="dosage" data-i18n="chipDosage">
+            How much to use?
+          </button>
+          <button type="button" class="chip" data-topic="watering" data-i18n="chipWatering">
+            Watering after applying?
+          </button>
+        </div>
+
+        <!-- Helper conversation messages -->
+        <div class="chat-box" id="chatBox" aria-live="polite"></div>
+
+        <!-- Custom question input -->
+        <form class="chat-form" id="chatForm">
+          <label for="chatInput" class="sr-only" data-i18n="chatInputPlaceholder">Ask a follow-up question…</label>
+          <input
+            type="text"
+            id="chatInput"
+            class="chat-input"
+            data-i18n-placeholder="chatInputPlaceholder"
+            placeholder="Ask a follow-up question…"
+            autocomplete="off"
+          />
+          <button type="submit" id="sendChatBtn" class="btn btn-primary chat-send-btn" data-i18n="sendBtn">
+            Send
+          </button>
+        </form>
+      </section>
+
+      <!-- Disclaimer Banner -->
+      <aside class="disclaimer" role="note">
+        <strong data-i18n="disclaimerTitle">Important Note:</strong>
+        <span data-i18n="disclaimerText">
+          AI photo checks are guidance only and do not replace proper soil testing or advice from your local agriculture officer.
+        </span>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <p data-i18n="footerNote">Offline Demo Mode — sample data active until backend API is connected.</p>
+    </footer>
+  </div>
+
+
+  <script src="translations.js"></script>
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
 
