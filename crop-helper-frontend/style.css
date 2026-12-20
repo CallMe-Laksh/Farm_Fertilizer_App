@@ -24,7 +24,7 @@
   --radius-md: 14px;
   --radius-lg: 18px;
   --font-stack: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-    "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif;
+    "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic", sans-serif;
 }
 
 *,
@@ -146,6 +146,82 @@ body {
   background-color: #ffffff;
   color: var(--primary);
   border-color: #ffffff;
+}
+
+/* More Languages "+" Dropdown */
+.lang-more {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.lang-more-btn {
+  width: 100%;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.lang-more-btn.has-extra {
+  font-size: 0.95rem;
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 185px;
+  background-color: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 20px rgba(22, 32, 26, 0.22);
+  padding: 6px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lang-menu-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lang-menu-item:hover,
+.lang-menu-item:focus-visible {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  outline: 2px solid #d99b1e;
+  outline-offset: -2px;
+}
+
+.lang-menu-item.active {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+/* RTL adjustments when Arabic is selected */
+[dir="rtl"] .lang-menu {
+  right: auto;
+  left: 0;
+}
+
+[dir="rtl"] .lang-menu-item {
+  text-align: right;
+}
+
+[dir="rtl"] .sample-badge {
+  right: auto;
+  left: 10px;
 }
 
 /* Main Content */
@@ -568,4 +644,3 @@ body {
     grid-column: 1 / -1;
   }
 }
-
