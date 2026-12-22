@@ -1,187 +1,646 @@
-/**
- * TRANSLATIONS dictionary for CropHelper MVP.
- * Supported languages:
- *   - en: English
- *   - hi: Hindi (हिन्दी)
- *   - ne: Nepali (नेपाली)
- *   - ta: Tamil (தமிழ்)
- *   - ar: Arabic (العربية)
- *
- * IMPORTANT: Keep all keys identical across every language object.
- */
-const TRANSLATIONS = {
-  en: {
-    appTitle: "CropHelper",
-    appSubtitle: "Fertilizer Finder & Leaf Check",
-    uploadTitle: "Take or Upload a Leaf Photo",
-    uploadHint: "Hold the phone close to a single leaf in bright daylight for the best check.",
-    noPhotoText: "No photo selected yet",
-    sampleBadge: "Sample Photo",
-    choosePhotoBtn: "Take / Choose Photo",
-    trySampleBtn: "Try Sample Photo",
-    analyzeBtn: "Analyze Crop",
-    analyzingBtn: "Analyzing…",
-    errorNoPhoto: "Please take, upload, or load a sample leaf photo before analyzing.",
-    sampleLoadedMsg: "Sample loaded: {label}. Tap 'Analyze Crop' to see the result.",
-    resultTitle: "Diagnosis Result",
-    labelCropName: "Crop",
-    labelIssueDetected: "Issue Detected",
-    labelRecommendedFertilizer: "Recommended Fertilizer",
-    labelApplicationTip: "Application Tip",
-    labelSimpleExplanation: "Simple Explanation",
-    helperTitle: "Ask Crop Helper",
-    helperHint: "Tap a quick question or type your own to get simple follow-up advice.",
-    chipWhenToApply: "When should I apply?",
-    chipOrganicOption: "Organic option?",
-    chipDosage: "How much to use?",
-    chipWatering: "Watering after applying?",
-    chatWelcome: "Hello! Analyze a leaf photo above, or tap a quick question to get fertilizer advice.",
-    chatInputPlaceholder: "Ask a follow-up question…",
-    sendBtn: "Send",
-    thinkingMsg: "Checking advice…",
-    disclaimerTitle: "Important Note:",
-    disclaimerText:
-      "AI photo checks are guidance only and do not replace proper soil testing or advice from your local agriculture officer.",
-    footerNote: "Offline Demo Mode — sample data active until backend API is connected.",
-  },
+/* ==========================================================================
+   CropHelper Frontend Styles — Mobile-First, High-Contrast for Outdoor Use
+   Minimum touch target: 48px on all interactive buttons, chips, and inputs.
+   ========================================================================== */
 
-  hi: {
-    appTitle: "क्रॉपहेल्पर",
-    appSubtitle: "उर्वरक खोजक और पत्ती जांच",
-    uploadTitle: "पत्ती की फोटो लें या अपलोड करें",
-    uploadHint: "अच्छी जांच के लिए दिन की तेज रोशनी में एक पत्ती के पास फोन रखकर फोटो लें।",
-    noPhotoText: "अभी कोई फोटो नहीं चुनी गई है",
-    sampleBadge: "सैंपल फोटो",
-    choosePhotoBtn: "फोटो लें / चुनें",
-    trySampleBtn: "सैंपल फोटो आज़माएं",
-    analyzeBtn: "फसल की जांच करें",
-    analyzingBtn: "जांच हो रही है…",
-    errorNoPhoto: "जांच से पहले कृपया फोटो लें, अपलोड करें या सैंपल फोटो चुनें।",
-    sampleLoadedMsg: "सैंपल लोड हुआ: {label}। परिणाम देखने के लिए 'फसल की जांच करें' दबाएं।",
-    resultTitle: "जांच परिणाम",
-    labelCropName: "फसल",
-    labelIssueDetected: "पाई गई समस्या",
-    labelRecommendedFertilizer: "सुझाया गया उर्वरक",
-    labelApplicationTip: "उपयोग का तरीका",
-    labelSimpleExplanation: "सरल व्याख्या",
-    helperTitle: "क्रॉप हेल्पर से पूछें",
-    helperHint: "आसान सलाह के लिए किसी त्वरित प्रश्न पर टैप करें या अपना प्रश्न लिखें।",
-    chipWhenToApply: "खाद कब डालें?",
-    chipOrganicOption: "जैविक विकल्प?",
-    chipDosage: "कितनी मात्रा डालें?",
-    chipWatering: "खाद के बाद पानी?",
-    chatWelcome: "नमस्ते! ऊपर पत्ती की फोटो जांचें, या उर्वरक सलाह के लिए किसी त्वरित प्रश्न पर टैप करें।",
-    chatInputPlaceholder: "अपना अगला प्रश्न लिखें…",
-    sendBtn: "भेजें",
-    thinkingMsg: "सलाह देख रहे हैं…",
-    disclaimerTitle: "महत्वपूर्ण सूचना:",
-    disclaimerText:
-      "AI फोटो जांच केवल मार्गदर्शन के लिए है। यह मिट्टी जांच या स्थानीय कृषि अधिकारी की सलाह का विकल्प नहीं है।",
-    footerNote: "ऑफलाइन डेमो मोड — बैकएंड API जुड़ने तक सैंपल डेटा सक्रिय है।",
-  },
+:root {
+  --bg: #f3f6f0;
+  --surface: #ffffff;
+  --surface-alt: #ebf1e6;
+  --primary: #1b4d2e;
+  --primary-hover: #143b23;
+  --primary-soft: #e2efe5;
+  --accent-bg: #fff8e5;
+  --accent-border: #d99b1e;
+  --accent-text: #5f4200;
+  --text: #16201a;
+  --text-muted: #46544b;
+  --border: #bfccba;
+  --error-bg: #fdecec;
+  --error-border: #c93b3b;
+  --error-text: #7d1d1d;
+  --shadow: 0 2px 10px rgba(22, 32, 26, 0.08);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --font-stack: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+    "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic", sans-serif;
+}
 
-  ne: {
-    appTitle: "क्रपहेल्पर",
-    appSubtitle: "मल खोजक र पात जाँच",
-    uploadTitle: "पातको फोटो खिच्नुहोस् वा अपलोड गर्नुहोस्",
-    uploadHint: "राम्रो जाँचका लागि दिउँसोको उज्यालोमा एउटा पातको नजिक फोन राखेर फोटो खिच्नुहोस्।",
-    noPhotoText: "अहिलेसम्म कुनै फोटो छानिएको छैन",
-    sampleBadge: "नमुना फोटो",
-    choosePhotoBtn: "फोटो खिच्नुहोस् / छान्नुहोस्",
-    trySampleBtn: "नमुना फोटो प्रयोग गर्नुहोस्",
-    analyzeBtn: "बाली विश्लेषण गर्नुहोस्",
-    analyzingBtn: "विश्लेषण हुँदैछ…",
-    errorNoPhoto: "विश्लेषण गर्नुअघि कृपया फोटो खिच्नुहोस्, अपलोड गर्नुहोस् वा नमुना फोटो छान्नुहोस्।",
-    sampleLoadedMsg: "नमुना लोड भयो: {label}। नतिजा हेर्न 'बाली विश्लेषण गर्नुहोस्' थिच्नुहोस्।",
-    resultTitle: "विश्लेषण नतिजा",
-    labelCropName: "बाली",
-    labelIssueDetected: "देखिएको समस्या",
-    labelRecommendedFertilizer: "सिफारिस गरिएको मल",
-    labelApplicationTip: "प्रयोग गर्ने तरिका",
-    labelSimpleExplanation: "सरल व्याख्या",
-    helperTitle: "क्रप हेल्परलाई सोध्नुहोस्",
-    helperHint: "सरल सल्लाहका लागि छिटो प्रश्नमा ट्याप गर्नुहोस् वा आफ्नै प्रश्न लेख्नुहोस्।",
-    chipWhenToApply: "मल कहिले हाल्ने?",
-    chipOrganicOption: "जैविक विकल्प?",
-    chipDosage: "कति मात्रा हाल्ने?",
-    chipWatering: "मल हालेपछि पानी?",
-    chatWelcome: "नमस्कार! माथि पातको फोटो विश्लेषण गर्नुहोस्, वा मल सल्लाहका लागि छिटो प्रश्नमा ट्याप गर्नुहोस्।",
-    chatInputPlaceholder: "आफ्नो अर्को प्रश्न लेख्नुहोस्…",
-    sendBtn: "पठाउनुहोस्",
-    thinkingMsg: "सल्लाह हेर्दैछ…",
-    disclaimerTitle: "महत्वपूर्ण सूचना:",
-    disclaimerText:
-      "AI फोटो जाँच मार्गदर्शनका लागि मात्र हो। यो माटो परीक्षण वा स्थानीय कृषि अधिकारीको सल्लाहको विकल्प होइन।",
-    footerNote: "अफलाइन डेमो मोड — ब्याकएन्ड API नजोडिउन्जेल नमुना डेटा सक्रिय छ।",
-  },
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-  ta: {
-    appTitle: "க்ராப்ஹெல்பர்",
-    appSubtitle: "உரம் வழிகாட்டி & இலை பரிசோதனை",
-    uploadTitle: "இலையின் புகைப்படம் எடுக்கவும் / பதிவேற்றவும்",
-    uploadHint: "சிறந்த பரிசோதனைக்கு பகல் வெளிச்சத்தில் ஒரு இலைக்கு அருகில் தொலைபேசியை வைத்துப் படம் எடுக்கவும்.",
-    noPhotoText: "இதுவரை புகைப்படம் தேர்ந்தெடுக்கப்படவில்லை",
-    sampleBadge: "மாதிரி படம்",
-    choosePhotoBtn: "புகைப்படம் எடு / தேர்வு செய்",
-    trySampleBtn: "மாதிரி படத்தை முயற்சி செய்",
-    analyzeBtn: "பயிரை ஆய்வு செய்",
-    analyzingBtn: "ஆய்வு செய்யப்படுகிறது…",
-    errorNoPhoto: "ஆய்வு செய்வதற்கு முன் புகைப்படம் எடுக்கவும், பதிவேற்றவும் அல்லது மாதிரி படத்தைத் தேர்ந்தெடுக்கவும்.",
-    sampleLoadedMsg: "மாதிரி ஏற்றப்பட்டது: {label}. முடிவைக் காண 'பயிரை ஆய்வு செய்' என்பதைத் தட்டவும்.",
-    resultTitle: "ஆய்வு முடிவு",
-    labelCropName: "பயிர்",
-    labelIssueDetected: "கண்டறியப்பட்ட சிக்கல்",
-    labelRecommendedFertilizer: "பரிந்துரைக்கப்படும் உரம்",
-    labelApplicationTip: "பயன்படுத்தும் குறிப்பு",
-    labelSimpleExplanation: "எளிய விளக்கம்",
-    helperTitle: "க்ராப் ஹெல்பரிடம் கேளுங்கள்",
-    helperHint: "எளிய ஆலோசனைக்கு விரைவு கேள்வியைத் தட்டவும் அல்லது உங்கள் கேள்வியை எழுதவும்.",
-    chipWhenToApply: "உரம் எப்போது இட வேண்டும்?",
-    chipOrganicOption: "இயற்கை மாற்று?",
-    chipDosage: "எவ்வளவு அளவு?",
-    chipWatering: "உரம் இட்ட பின் தண்ணீர்?",
-    chatWelcome: "வணக்கம்! மேலே இலைப் படத்தை ஆய்வு செய்யுங்கள், அல்லது உர ஆலோசனைக்கு விரைவு கேள்வியைத் தட்டவும்.",
-    chatInputPlaceholder: "உங்கள் அடுத்த கேள்வியை எழுதவும்…",
-    sendBtn: "அனுப்பு",
-    thinkingMsg: "ஆலோசனை பார்க்கப்படுகிறது…",
-    disclaimerTitle: "முக்கிய குறிப்பு:",
-    disclaimerText:
-      "AI புகைப்பட சோதனை வழிகாட்டுதலுக்கு மட்டுமே. இது மண் பரிசோதனை அல்லது உள்ளூர் வேளாண் அலுவலரின் ஆலோசனைக்கு மாற்றல்ல.",
-    footerNote: "ஆஃப்லைன் டெமோ பயன்முறை — பின்தள API இணைக்கப்படும் வரை மாதிரி தரவு செயல்பாட்டில் உள்ளது.",
-  },
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
 
-  ar: {
-    appTitle: "مساعد المحاصيل",
-    appSubtitle: "دليل الأسمدة وفحص الأوراق",
-    uploadTitle: "التقط أو ارفع صورة ورقة",
-    uploadHint: "وجّه الهاتف بالقرب من ورقة واحدة في ضوء النهار للحصول على أفضل فحص.",
-    noPhotoText: "لم يتم اختيار صورة بعد",
-    sampleBadge: "صورة تجريبية",
-    choosePhotoBtn: "التقاط / اختيار صورة",
-    trySampleBtn: "تجربة صورة نموذجية",
-    analyzeBtn: "تحليل المحصول",
-    analyzingBtn: "جارٍ التحليل…",
-    errorNoPhoto: "يرجى التقاط صورة أو رفعها أو اختيار صورة نموذجية قبل التحليل.",
-    sampleLoadedMsg: "تم تحميل النموذج: {label}. اضغط على 'تحليل المحصول' لعرض النتيجة.",
-    resultTitle: "نتيجة التشخيص",
-    labelCropName: "المحصول",
-    labelIssueDetected: "المشكلة المحتملة",
-    labelRecommendedFertilizer: "السماد الموصى به",
-    labelApplicationTip: "نصيحة الاستخدام",
-    labelSimpleExplanation: "شرح مبسط",
-    helperTitle: "اسأل مساعد المحاصيل",
-    helperHint: "اضغط على سؤال سريع أو اكتب سؤالك للحصول على نصيحة بسيطة.",
-    chipWhenToApply: "متى أضع السماد؟",
-    chipOrganicOption: "خيار عضوي؟",
-    chipDosage: "ما الكمية المناسبة؟",
-    chipWatering: "الري بعد التسميد؟",
-    chatWelcome: "مرحباً! قم بتحليل صورة ورقة بالأعلى، أو اضغط على سؤال سريع للحصول على نصائح حول السماد.",
-    chatInputPlaceholder: "اكتب سؤالك التالي…",
-    sendBtn: "إرسال",
-    thinkingMsg: "جارٍ البحث عن نصيحة…",
-    disclaimerTitle: "ملاحظة مهمة:",
-    disclaimerText:
-      "فحوصات الصور بالذكاء الاصطناعي هي للإرشاد فقط ولا تغني عن تحليل التربة أو استشارة المرشد الزراعي المحلي.",
-    footerNote: "وضع العرض دون اتصال — البيانات التجريبية فعالة حتى ربط الخادم الخلفي.",
-  },
-};
+body {
+  margin: 0;
+  font-family: var(--font-stack);
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* App Shell */
+.app-shell {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header & Language Switcher */
+.app-header {
+  background-color: var(--primary);
+  color: #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.brand-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: #dcebd9;
+}
+
+.lang-switcher {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.lang-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.lang-btn:hover,
+.lang-btn:focus-visible {
+  background-color: rgba(255, 255, 255, 0.18);
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.lang-btn.active {
+  background-color: #ffffff;
+  color: var(--primary);
+  border-color: #ffffff;
+}
+
+/* More Languages "+" Dropdown */
+.lang-more {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.lang-more-btn {
+  width: 100%;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.lang-more-btn.has-extra {
+  font-size: 0.95rem;
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 185px;
+  background-color: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 20px rgba(22, 32, 26, 0.22);
+  padding: 6px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lang-menu-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lang-menu-item:hover,
+.lang-menu-item:focus-visible {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  outline: 2px solid #d99b1e;
+  outline-offset: -2px;
+}
+
+.lang-menu-item.active {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+/* RTL adjustments when Arabic is selected */
+[dir="rtl"] .lang-menu {
+  right: auto;
+  left: 0;
+}
+
+[dir="rtl"] .lang-menu-item {
+  text-align: right;
+}
+
+[dir="rtl"] .sample-badge {
+  right: auto;
+  left: 10px;
+}
+
+/* Main Content */
+.app-main {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.step-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-badge-success {
+  background-color: #1c6b3a;
+}
+
+.section-hint {
+  margin: 0 0 14px;
+  font-size: 0.96rem;
+  color: var(--text-muted);
+}
+
+/* Preview Frame */
+.preview-frame {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.preview-placeholder {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+}
+
+.preview-placeholder p {
+  margin: 8px 0 0;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.preview-img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  display: block;
+}
+
+.sample-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: rgba(27, 77, 46, 0.92);
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Status / Validation Alert */
+.status-message {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.96rem;
+  font-weight: 600;
+  border: 1.5px solid var(--error-border);
+  background-color: var(--error-bg);
+  color: var(--error-text);
+}
+
+.status-message.info {
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Buttons */
+.button-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px solid transparent;
+  transition: background-color 0.15s ease, transform 0.08s ease;
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btn:focus-visible {
+  outline: 3px solid #d99b1e;
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #d2e6d6;
+}
+
+.btn-outline {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--surface-alt);
+}
+
+/* Spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Diagnosis Result Card */
+.result-card {
+  border-color: var(--primary);
+  border-width: 2px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 12px;
+  margin-bottom: 14px;
+}
+
+.result-item {
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.result-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.result-value {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.result-issue {
+  color: #8f2d14;
+}
+
+.highlight-box {
+  background-color: var(--primary-soft);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.highlight-value {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.info-block {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+.info-heading {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.info-text {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+/* Quick-Question Chips */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--primary);
+  background-color: var(--surface);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  background-color: var(--primary-soft);
+  outline: 3px solid #d99b1e;
+  outline-offset: 1px;
+}
+
+/* Chat Area */
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 12px;
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+}
+
+.chat-msg {
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.96rem;
+  line-height: 1.45;
+}
+
+.chat-msg.user {
+  align-self: flex-end;
+  background-color: var(--primary);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-msg.bot {
+  align-self: flex-start;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+.chat-input:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 77, 46, 0.2);
+}
+
+.chat-send-btn {
+  flex-shrink: 0;
+  padding: 10px 18px;
+}
+
+/* Disclaimer */
+.disclaimer {
+  background-color: var(--accent-bg);
+  border: 2px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  color: var(--accent-text);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.app-footer {
+  padding: 12px 16px 24px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.app-footer p {
+  margin: 0;
+}
+
+/* Larger Screens */
+@media (min-width: 480px) {
+  .lang-switcher {
+    width: auto;
+  }
+
+  .lang-btn {
+    min-width: 66px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .button-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .button-stack .btn-primary {
+    grid-column: 1 / -1;
+  }
+}
