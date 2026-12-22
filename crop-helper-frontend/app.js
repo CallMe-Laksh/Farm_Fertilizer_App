@@ -1,4 +1,36 @@
-
+/**
+ * CropHelper Frontend MVP — Main Application Logic
+ * =========================================================================
+ * EXPECTED PYTHON BACKEND JSON SCHEMAS (Gemini API integration)
+ *
+ * 1) POST /analyze-crop  (multipart/form-data)
+ *    Request fields:
+ *      - image: File (leaf photo uploaded by user)
+ *      - language: "en" | "hi" | "ne" | "ta" | "ar" | "fil"
+ *    Expected JSON Response:
+ *      {
+ *        "language": "en",
+ *        "crop_name": "Maize (Corn)",
+ *        "issue_detected": "Possible Nitrogen Deficiency",
+ *        "recommended_fertilizer": "Urea (46% N) or Well-rotted Vermicompost",
+ *        "application_tip": "Side-dress 5-7 cm from stem on moist soil...",
+ *        "simple_explanation": "Older lower leaves turn pale yellow..."
+ *      }
+ *
+ * 2) POST /ask-helper  (application/json)
+ *    Request body:
+ *      {
+ *        "language": "en" | "hi" | "ne" | "ta" | "ar" | "fil",
+ *        "question": "When should I apply?",
+ *        "diagnosis": { ...last diagnosis JSON or null }
+ *      }
+ *    Expected JSON Response:
+ *      {
+ *        "language": "en",
+ *        "answer": "Apply fertilizer in the early morning or cool evening..."
+ *      }
+ * =========================================================================
+ */
 
 (function () {
   "use strict";
@@ -23,6 +55,7 @@
     ne: "NE +",
     ta: "TA +",
     ar: "AR +",
+    fil: "FIL +",
   };
 
   // DOM References
@@ -301,16 +334,16 @@
     }
 
     const q = questionText.toLowerCase();
-    if (q.includes("when") || q.includes("time") || q.includes("कब") || q.includes("कहिले") || q.includes("எப்போது") || q.includes("متى")) {
+    if (q.includes("when") || q.includes("time") || q.includes("कब") || q.includes("कहिले") || q.includes("எப்போது") || q.includes("متى") || q.includes("kailan")) {
       return MOCK_HELPER_REPLIES.when_to_apply;
     }
-    if (q.includes("organic") || q.includes("compost") || q.includes("जैविक") || q.includes("இயற்கை") || q.includes("عضوي")) {
+    if (q.includes("organic") || q.includes("compost") || q.includes("जैविक") || q.includes("இயற்கை") || q.includes("عضوي") || q.includes("organiko")) {
       return MOCK_HELPER_REPLIES.organic_option;
     }
-    if (q.includes("how much") || q.includes("dose") || q.includes("amount") || q.includes("मात्रा") || q.includes("எவ்வளவு") || q.includes("الكمية")) {
+    if (q.includes("how much") || q.includes("dose") || q.includes("amount") || q.includes("मात्रा") || q.includes("எவ்வளவு") || q.includes("الكمية") || q.includes("gaano")) {
       return MOCK_HELPER_REPLIES.dosage;
     }
-    if (q.includes("water") || q.includes("irriga") || q.includes("पानी") || q.includes("தண்ணீர்") || q.includes("الري") || q.includes("ماء")) {
+    if (q.includes("water") || q.includes("irriga") || q.includes("पानी") || q.includes("தண்ணீர்") || q.includes("الري") || q.includes("ماء") || q.includes("tubig") || q.includes("dilig")) {
       return MOCK_HELPER_REPLIES.watering;
     }
 
