@@ -1,55 +1,18 @@
-/**
- * CropHelper Frontend MVP — Main Application Logic
- * =========================================================================
- * EXPECTED PYTHON BACKEND JSON SCHEMAS (Gemini API integration)
- *
- * 1) POST /analyze-crop  (multipart/form-data)
- *    Request fields:
- *      - image: File (leaf photo uploaded by user)
- *      - language: "en" | "hi" | "ne" | "ta" | "ar" | "fil"
- *    Expected JSON Response:
- *      {
- *        "language": "en",
- *        "crop_name": "Maize (Corn)",
- *        "issue_detected": "Possible Nitrogen Deficiency",
- *        "recommended_fertilizer": "Urea (46% N) or Well-rotted Vermicompost",
- *        "application_tip": "Side-dress 5-7 cm from stem on moist soil...",
- *        "simple_explanation": "Older lower leaves turn pale yellow..."
- *      }
- *
- * 2) POST /ask-helper  (application/json)
- *    Request body:
- *      {
- *        "language": "en" | "hi" | "ne" | "ta" | "ar" | "fil",
- *        "question": "When should I apply?",
- *        "diagnosis": { ...last diagnosis JSON or null }
- *      }
- *    Expected JSON Response:
- *      {
- *        "language": "en",
- *        "answer": "Apply fertilizer in the early morning or cool evening..."
- *      }
- * =========================================================================
- */
-
 (function () {
   "use strict";
 
-  // Set this to your FastAPI / Flask server base URL once ready (e.g., "http://localhost:8000")
   const API_BASE_URL = "";
 
-  // Central app state
   const state = {
     language: "en",
-    selectedFile: null,       // File object when user uploads/captures a photo
-    selectedSampleIndex: -1,  // Index into MOCK_DIAGNOSES when using "Try Sample Photo"
+    selectedFile: null,
+    selectedSampleIndex: -1,
     isUsingSample: false,
-    lastDiagnosis: null,      // Stores last diagnosis object for helper context
+    lastDiagnosis: null,
     lastDiagnosisSampleIdx: 0,
     isAnalyzing: false,
   };
 
-  // Primary top-bar language buttons vs extra languages inside the "+" menu
   const PRIMARY_LANGS = new Set(["en", "hi"]);
   const EXTRA_LANG_LABELS = {
     ne: "NE +",
@@ -58,7 +21,6 @@
     fil: "FIL +",
   };
 
-  // DOM References
   const el = {
     langButtons: document.querySelectorAll(".lang-btn[data-lang]"),
     moreLangBtn: document.getElementById("moreLangBtn"),
@@ -85,19 +47,16 @@
     chatInput: document.getElementById("chatInput"),
   };
 
-  // Translation helper
   function t(key) {
     const dict = TRANSLATIONS[state.language] || TRANSLATIONS.en;
     return dict[key] || TRANSLATIONS.en[key] || key;
   }
 
-  // Close the "+" more languages dropdown menu
   function closeMoreLangMenu() {
     el.moreLangMenu.classList.add("hidden");
     el.moreLangBtn.setAttribute("aria-expanded", "false");
   }
 
-  // Update all text and placeholders based on state.language
   function applyTranslations() {
     document.documentElement.lang = state.language;
     document.documentElement.dir = state.language === "ar" ? "rtl" : "ltr";
@@ -122,7 +81,6 @@
       btn.setAttribute("aria-pressed", String(isActive));
     });
 
-    // Reflect active extra language on the "+" menu button
     const isExtraActive = !PRIMARY_LANGS.has(state.language);
     el.moreLangBtn.classList.toggle("active", isExtraActive);
     el.moreLangBtn.classList.toggle("has-extra", isExtraActive);
@@ -135,7 +93,6 @@
       item.classList.toggle("active", isActive);
     });
 
-    // If a diagnosis card is currently visible and comes from mock data, re-render in new language
     if (state.lastDiagnosis && !el.resultCard.classList.contains("hidden")) {
       const mockItem = MOCK_DIAGNOSES[state.lastDiagnosisSampleIdx];
       if (mockItem && state.lastDiagnosis._isMock) {
@@ -146,13 +103,11 @@
       }
     }
 
-    // Update welcome message if chat only has the initial welcome bubble
     if (el.chatBox.children.length === 1 && el.chatBox.firstElementChild.dataset.role === "welcome") {
       el.chatBox.firstElementChild.textContent = t("chatWelcome");
     }
   }
 
-  // Show inline status / validation banner
   function showStatus(message, type = "error") {
     el.statusMessage.textContent = message;
     el.statusMessage.classList.remove("hidden", "info");
@@ -167,7 +122,6 @@
     el.statusMessage.classList.remove("info");
   }
 
-  // Display image inside the preview frame
   function setPreview(src, isSample) {
     el.previewImage.src = src;
     el.previewImage.classList.remove("hidden");
@@ -175,7 +129,6 @@
     el.sampleBadge.classList.toggle("hidden", !isSample);
   }
 
-  // Toggle loading state on the "Analyze Crop" button
   function setAnalyzingState(isLoading) {
     state.isAnalyzing = isLoading;
     el.analyzeBtn.disabled = isLoading;
@@ -188,7 +141,6 @@
     }
   }
 
-  // Render Diagnosis Result Card
   function renderDiagnosis(data) {
     state.lastDiagnosis = data;
     el.resCropName.textContent = data.crop_name || "—";
@@ -201,7 +153,6 @@
     el.resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  // Handle real photo upload / camera capture
   function handlePhotoSelected(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
@@ -217,7 +168,6 @@
     reader.readAsDataURL(file);
   }
 
-  // Handle "Try Sample Photo" click (cycles through available offline samples)
   function handleTrySample() {
     clearStatus();
     state.selectedSampleIndex = (state.selectedSampleIndex + 1) % MOCK_DIAGNOSES.length;
@@ -233,7 +183,6 @@
     showStatus(t("sampleLoadedMsg").replace("{label}", label), "info");
   }
 
-  // Handle "Analyze Crop" click
   async function handleAnalyzeCrop() {
     if (!state.selectedFile && !state.isUsingSample) {
       showStatus(t("errorNoPhoto"), "error");
@@ -244,27 +193,9 @@
     setAnalyzingState(true);
 
     try {
-      // TODO: Replace this mock block with a real backend call when Python API is ready:
-      //
-      // if (API_BASE_URL && state.selectedFile) {
-      //   const formData = new FormData();
-      //   formData.append("image", state.selectedFile);
-      //   formData.append("language", state.language);
-      //
-      //   const response = await fetch(`${API_BASE_URL}/analyze-crop`, {
-      //     method: "POST",
-      //     body: formData,
-      //   });
-      //   if (!response.ok) throw new Error("Analysis request failed");
-      //   const result = await response.json();
-      //   renderDiagnosis(result);
-      //   return;
-      // }
 
-      // Keep API_BASE_URL referenced cleanly so linter/devs know where to configure it
       void API_BASE_URL;
 
-      // Simulate short network delay for realistic loading UX
       await new Promise((resolve) => setTimeout(resolve, 650));
 
       const mockIdx = state.isUsingSample && state.selectedSampleIndex >= 0
@@ -282,7 +213,6 @@
     }
   }
 
-  // Append a message bubble to the helper chat box
   function appendChatMessage(text, sender, role) {
     const bubble = document.createElement("div");
     bubble.className = `chat-msg ${sender}`;
@@ -295,7 +225,6 @@
     return bubble;
   }
 
-  // Ask the Crop Helper (either via quick-question chip or custom input)
   async function askHelper(questionText, topicKey) {
     const trimmed = questionText.trim();
     if (!trimmed) return;
@@ -303,31 +232,12 @@
     appendChatMessage(trimmed, "user");
     const thinkingBubble = appendChatMessage(t("thinkingMsg"), "bot");
 
-    // TODO: Replace this mock block with a real backend call when Python API is ready:
-    //
-    // if (API_BASE_URL) {
-    //   const response = await fetch(`${API_BASE_URL}/ask-helper`, {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify({
-    //       language: state.language,
-    //       question: trimmed,
-    //       diagnosis: state.lastDiagnosis,
-    //     }),
-    //   });
-    //   if (!response.ok) throw new Error("Helper request failed");
-    //   const data = await response.json();
-    //   thinkingBubble.textContent = data.answer;
-    //   return;
-    // }
-
     await new Promise((resolve) => setTimeout(resolve, 350));
 
     const replySet = resolveMockReply(trimmed, topicKey);
     thinkingBubble.textContent = replySet[state.language] || replySet.en;
   }
 
-  // Match quick-question topic or simple keywords for offline testing
   function resolveMockReply(questionText, topicKey) {
     if (topicKey && MOCK_HELPER_REPLIES[topicKey]) {
       return MOCK_HELPER_REPLIES[topicKey];
@@ -350,9 +260,8 @@
     return MOCK_HELPER_REPLIES.fallback;
   }
 
-  // Wire up event listeners
   function init() {
-    // Primary language switcher buttons (EN, हिन्दी)
+
     el.langButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextLang = btn.getAttribute("data-lang");
@@ -364,7 +273,6 @@
       });
     });
 
-    // "+" More languages toggle button
     el.moreLangBtn.addEventListener("click", (event) => {
       event.stopPropagation();
       const isHidden = el.moreLangMenu.classList.contains("hidden");
@@ -372,7 +280,6 @@
       el.moreLangBtn.setAttribute("aria-expanded", String(isHidden));
     });
 
-    // Additional language options inside the "+" menu (Nepali, Tamil, Arabic)
     el.moreLangItems.forEach((item) => {
       item.addEventListener("click", () => {
         const nextLang = item.getAttribute("data-lang");
@@ -384,7 +291,6 @@
       });
     });
 
-    // Close menu when clicking outside or pressing Escape
     document.addEventListener("click", (event) => {
       if (!event.target.closest(".lang-more")) {
         closeMoreLangMenu();
@@ -397,16 +303,12 @@
       }
     });
 
-    // Photo capture/upload
     el.photoInput.addEventListener("change", handlePhotoSelected);
 
-    // Sample photo button
     el.trySampleBtn.addEventListener("click", handleTrySample);
 
-    // Analyze button
     el.analyzeBtn.addEventListener("click", handleAnalyzeCrop);
 
-    // Quick-question chips
     el.quickChips.addEventListener("click", (event) => {
       const chip = event.target.closest(".chip");
       if (!chip) return;
@@ -414,7 +316,6 @@
       askHelper(chip.textContent, topic);
     });
 
-    // Custom question form
     el.chatForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const question = el.chatInput.value;
@@ -423,7 +324,6 @@
       askHelper(question, null);
     });
 
-    // Initial welcome bubble & translations
     appendChatMessage(t("chatWelcome"), "bot", "welcome");
     applyTranslations();
   }
