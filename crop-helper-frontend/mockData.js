@@ -108,6 +108,7 @@ const MOCK_DIAGNOSES = [
       ne: "मकै — पहेँलो हुँदै गरेको पातको टुप्पो",
       ta: "மக்காச்சோளம் — மஞ்சளாகும் இலை நுனி",
       ar: "الذرة — اصفرار طرف الورقة",
+      fil: "Mais — Naninilaw na dulo ng dahon",
     },
     data: {
       en: {
@@ -160,6 +161,16 @@ const MOCK_DIAGNOSES = [
         simple_explanation:
           "تتحول الأوراق السفلية القديمة إلى اللون الأصفر الفاتح على شكل حرف V من الطرف نحو العرق الأوسط. تحتاج الذرة إلى النيتروجين لنمو أوراق خضراء قوية وكيزان سليمة.",
       },
+      fil: {
+        language: "fil",
+        crop_name: "Mais",
+        issue_detected: "Posibleng Kakulangan sa Nitrogen",
+        recommended_fertilizer: "Urea (46% N) o Maayos na Nabulok na Vermicompost",
+        application_tip:
+          "Maglagay ng kaunting urea 5–7 cm ang layo mula sa tangkay sa mamasa-masang lupa, pagkatapos ay diligan nang banayad. Iwasang malaglag ang butil sa loob ng ubod ng dahon.",
+        simple_explanation:
+          "Ang mga lumang dahon sa ibaba ay naninilaw mula sa dulo pababa sa gitnang ugat na hugis-V. Kailangan ng mais ang nitrogen para sa malakas at berdeng dahon at malusog na puso.",
+      },
     },
   },
   {
@@ -171,6 +182,7 @@ const MOCK_DIAGNOSES = [
       ne: "गोलभेंडा — नसाको बीचमा पहेँलोपन",
       ta: "தக்காளி — நரம்புகளுக்கு இடையில் மஞ்சள் நிறம்",
       ar: "الطماطم — اصفرار بين العروق",
+      fil: "Kamatis — Paninilaw sa pagitan ng mga ugat",
     },
     data: {
       en: {
@@ -223,6 +235,16 @@ const MOCK_DIAGNOSES = [
         simple_explanation:
           "عندما يصفر نسيج الورقة مع بقاء العروق خضراء، قد يعاني النبات من نقص المغنيسيوم أو العناصر المتوازنة. تأكد أيضاً من تصريف التربة الجيد لأن تشبع الجذور بالماء يمنع الامتصاص.",
       },
+      fil: {
+        language: "fil",
+        crop_name: "Kamatis",
+        issue_detected: "Posibleng Kakulangan sa Magnesium / Nitrogen",
+        recommended_fertilizer: "Balanseng NPK (19-19-19) + Epsom Salt (Magnesium Sulfate)",
+        application_tip:
+          "Maglagay ng balanseng NPK malapit sa ugat sa malamig na hapon. Para sa mabilis na paggaling, mag-spray nang isang beses ng banayad na solusyon ng Epsom salt (1 kutsarita bawat litro ng tubig) sa ilalim ng dahon.",
+        simple_explanation:
+          "Kapag naninilaw ang dahon habang nananatiling berde ang mga ugat, maaaring kulang ito sa magnesium o balanseng sustansya. Suriin din ang daluyan ng tubig dahil ang sobrang basa ay nakahahadlang sa pagsipsip ng ugat.",
+      },
     },
   },
 ];
@@ -238,6 +260,7 @@ const MOCK_HELPER_REPLIES = {
     ne: "माटो हल्का चिसो हुँदा बिहान सबेरै वा साँझको चिसो समयमा मल हाल्नुहोस्। दिउँसोको चर्को घाममा वा भारी वर्षाको ठीक अघि मल नहाल्नुहोस्।",
     ta: "மண் சற்று ஈரமாக இருக்கும்போது அதிகாலை அல்லது மாலை குளிர்ந்த நேரத்தில் உரம் இடவும். உச்சி வெயிலிலோ அல்லது கனமழைக்கு முன்போ உரம் இட வேண்டாம்.",
     ar: "ضع السماد في الصباح الباكر أو المساء البارد عندما تكون التربة رطبة قليلاً. تجنب التسميد وقت الظهيرة الحار أو قبل المطر الغزير مباشرة.",
+    fil: "Maglagay ng pataba sa maagang umaga o malamig na hapon kapag bahagyang mamasa-masa ang lupa. Iwasan ito sa matinding init ng tanghali o bago ang malakas na ulan.",
   },
   organic_option: {
     en: "Good organic options include well-rotted farmyard manure (FYM), vermicompost, or neem cake mixed gently into the topsoil. For quick boost, compost tea or diluted liquid seaweed works well.",
@@ -245,6 +268,7 @@ const MOCK_HELPER_REPLIES = {
     ne: "राम्रो जैविक विकल्पमा राम्ररी पाकेको गोबर मल, भर्मीकम्पोस्ट वा निम पिना माथिल्लो माटोमा हल्का मिसाउनु पर्छ। छिटो असरका लागि कम्पोस्ट झोल प्रयोग गर्न सकिन्छ।",
     ta: "நன்கு மக்கிய தொழு உரம், மண்புழு உரம் அல்லது வேப்பம் புண்ணாக்கு ஆகியவற்றை மேல் மண்ணில் மெதுவாகக் கலக்கலாம். விரைவான ஊட்டத்திற்கு கம்போஸ்ட் தேநீர் அல்லது கடற்பாசி திரவ உரம் உதவும்.",
     ar: "تشمل الخيارات العضوية الجيدة السماد البلدي المتحلل جيداً أو سماد دود الأرض أو كسب النيم ممزوجاً برفق في التربة السطحية. ولدفعة سريعة يمكن استخدام شاي الكومبوست.",
+    fil: "Magandang organikong opsyon ang maayos na nabulok na dumi ng hayop, vermicompost, o neem cake na marahang ihalo sa ibabaw ng lupa. Para sa mabilis na tulong, maaaring gumamit ng compost tea.",
   },
   dosage: {
     en: "Always start with a small, measured dose according to your crop age and packet instructions. Over-applying urea can burn roots and leaves. A soil test gives the exact dose for your field.",
@@ -252,6 +276,7 @@ const MOCK_HELPER_REPLIES = {
     ne: "सधैं बालीको उमेर र प्याकेटको निर्देशन अनुसार थोरै र नापेको मात्रा मात्र हाल्नुहोस्। धेरै युरियाले जरा र पात डढ्न सक्छ। सही मात्राका लागि माटो परीक्षण गराउनुहोस्।",
     ta: "பயிரின் வயது மற்றும் பாக்கெட் வழிமுறைகளின்படி எப்போதும் குறைந்த அளவிலேயே தொடங்கவும். அதிக யூரியா வேர்களையும் இலைகளையும் எரிக்கும். துல்லியமான அளவிற்கு மண் பரிசோதனை செய்யவும்.",
     ar: "ابدأ دائماً بجرعة صغيرة ومقاسة حسب عمر المحصول وتعليمات العبوة. الإفراط في اليوريا قد يحرق الجذور والأوراق. تحليل التربة يعطيك الجرعة الدقيقة لحقلك.",
+    fil: "Laging magsimula sa maliit at sukat na dami ayon sa edad ng pananim at nakasulat sa pakete. Ang sobrang urea ay maaaring makasunog ng ugat at dahon. Magpa-soil test para sa eksaktong dami.",
   },
   watering: {
     en: "Give a light, gentle watering soon after applying dry fertilizer so nutrients move down to the roots. Avoid heavy flooding, which washes fertilizer away.",
@@ -259,6 +284,7 @@ const MOCK_HELPER_REPLIES = {
     ne: "सुख्खा मल हालेपछि पोषक तत्व जरासम्म पुगोस् भनेर हल्का सिँचाइ गर्नुहोस्। धेरै पानी नचलाउनुहोस्, यसले मल बगाउन सक्छ।",
     ta: "உலர்ந்த உரம் இட்ட உடனே ஊட்டச்சத்துக்கள் வேர்களுக்குச் செல்ல லேசாகத் தண்ணீர் ஊற்றவும். அதிகமாகத் தண்ணீர் நிரப்பினால் உரம் அடித்துச் செல்லப்படும்.",
     ar: "قم بسقي خفيف وهادئ بعد وضع السماد الجاف مباشرة لتصل العناصر الغذائية إلى الجذور. تجنب الغمر الشديد بالماء لأنه يجرف السماد بعيداً.",
+    fil: "Magdilig nang banayad pagkatapos maglagay ng tuyong pataba upang bumaba ang sustansya sa mga ugat. Iwasan ang pagbaha ng tubig na nagtatangay ng pataba.",
   },
   fallback: {
     en: "Good question! Based on the mock demo data, keep soil moist (not waterlogged), apply small split doses of fertilizer, and check with your local agriculture officer or a soil test for exact farm advice.",
@@ -266,5 +292,6 @@ const MOCK_HELPER_REPLIES = {
     ne: "राम्रो प्रश्न! डेमो सल्लाह अनुसार माटोमा हल्का चिस्यान राख्नुहोस् (पानी नजमोस्), मल थोरै-थोरै गरी हाल्नुहोस् र सही सल्लाहका लागि स्थानीय कृषि अधिकारी वा माटो परीक्षणको सहयोग लिनुहोस्।",
     ta: "நல்ல கேள்வி! டெமோ தரவின்படி மண்ணை ஈரமாக வைத்திருங்கள் (தண்ணீர் தேங்காமல்), உரத்தைச் சிறிய அளவுகளில் பிரித்து இடவும், துல்லியமான ஆலோசனைக்கு உள்ளூர் வேளாண் அலுவலரை அணுகவும்.",
     ar: "سؤال جيد! بناءً على البيانات التجريبية، حافظ على رطوبة التربة (دون غمر)، وضع السماد على جرعات صغيرة متفرقة، واستشر المرشد الزراعي المحلي أو قم بتحليل التربة للحصول على نصيحة دقيقة.",
+    fil: "Magandang tanong! Batay sa halimbawang datos, panatilihing mamasa-masa ang lupa (hindi baha), maglagay ng maliit na hati-hating dami ng pataba, at kumonsulta sa lokal na agricultural officer o magpa-soil test para sa eksaktong payo.",
   },
 };
