@@ -1,14 +1,7 @@
-/**
- * Offline mock data & local SVG sample leaf photos for CropHelper MVP.
- * No external URLs are used so the app works 100% offline.
- */
-
-// Helper to build a safe inline SVG data URL
 function svgToDataUrl(svgString) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgString.trim());
 }
 
-// Local SVG illustration: Maize leaf with V-shaped nitrogen deficiency yellowing
 const MAIZE_SAMPLE_SVG = svgToDataUrl(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
   <defs>
@@ -30,16 +23,12 @@ const MAIZE_SAMPLE_SVG = svgToDataUrl(`
   </defs>
   <rect width="640" height="420" fill="url(#bgMaize)"/>
   <circle cx="520" cy="80" r="120" fill="#eef4e7" opacity="0.5"/>
-  <!-- Maize Leaf Blade -->
   <path d="M-20 310 C120 220, 290 140, 610 115 C460 220, 290 295, -20 370 Z"
         fill="url(#leafMaize)" stroke="#234d25" stroke-width="4"/>
-  <!-- Characteristic V-shaped yellowing along tip and midrib -->
   <path d="M260 205 C360 165, 480 138, 608 117 C510 168, 410 212, 290 232 Z"
         fill="url(#midribYellow)" opacity="0.88"/>
-  <!-- Central Midrib -->
   <path d="M-15 338 C165 260, 360 182, 606 118"
         fill="none" stroke="#f0e49e" stroke-width="5" stroke-linecap="round"/>
-  <!-- Dry tip edge -->
   <path d="M515 130 C555 123, 588 119, 610 115 C575 142, 540 162, 500 175 Z"
         fill="#a36d21" opacity="0.82"/>
   <rect x="20" y="20" width="210" height="40" rx="20" fill="#1b4d2e" opacity="0.88"/>
@@ -48,7 +37,6 @@ const MAIZE_SAMPLE_SVG = svgToDataUrl(`
 </svg>
 `);
 
-// Local SVG illustration: Tomato leaf with interveinal yellowing (chlorosis)
 const TOMATO_SAMPLE_SVG = svgToDataUrl(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
   <defs>
@@ -63,18 +51,13 @@ const TOMATO_SAMPLE_SVG = svgToDataUrl(`
     </radialGradient>
   </defs>
   <rect width="640" height="420" fill="url(#bgTomato)"/>
-  <!-- Stem -->
   <path d="M320 390 C320 320, 318 220, 320 85" fill="none" stroke="#36652c" stroke-width="10" stroke-linecap="round"/>
-  <!-- Left leaflet -->
   <path d="M316 250 C250 220, 175 230, 130 275 C180 315, 250 320, 316 270 Z"
         fill="url(#leafSpot)" stroke="#265023" stroke-width="3.5"/>
-  <!-- Right leaflet -->
   <path d="M324 250 C390 220, 465 230, 510 275 C460 315, 390 320, 324 270 Z"
         fill="url(#leafSpot)" stroke="#265023" stroke-width="3.5"/>
-  <!-- Center leaflet -->
   <path d="M320 225 C235 205, 200 135, 320 52 C440 135, 405 205, 320 225 Z"
         fill="url(#leafSpot)" stroke="#265023" stroke-width="3.5"/>
-  <!-- Green veins standing out against yellowed tissue -->
   <g stroke="#2f6629" stroke-width="3" fill="none" stroke-linecap="round">
     <path d="M320 220 L320 75"/>
     <path d="M320 175 L268 145"/>
@@ -84,7 +67,6 @@ const TOMATO_SAMPLE_SVG = svgToDataUrl(`
     <path d="M314 260 L165 274"/>
     <path d="M326 260 L475 274"/>
   </g>
-  <!-- Small brown edge flecks -->
   <circle cx="242" cy="162" r="6" fill="#8b5a2b" opacity="0.7"/>
   <circle cx="436" cy="278" r="7" fill="#8b5a2b" opacity="0.65"/>
   <rect x="20" y="20" width="220" height="40" rx="20" fill="#1b4d2e" opacity="0.88"/>
@@ -93,11 +75,6 @@ const TOMATO_SAMPLE_SVG = svgToDataUrl(`
 </svg>
 `);
 
-/**
- * MOCK_DIAGNOSES
- * Matches the backend response schema:
- * { language, crop_name, issue_detected, recommended_fertilizer, application_tip, simple_explanation }
- */
 const MOCK_DIAGNOSES = [
   {
     id: "maize_nitrogen",
@@ -249,10 +226,6 @@ const MOCK_DIAGNOSES = [
   },
 ];
 
-/**
- * MOCK_HELPER_REPLIES
- * Keyed by quick-question topic so follow-up help works offline without a backend.
- */
 const MOCK_HELPER_REPLIES = {
   when_to_apply: {
     en: "Apply fertilizer in the early morning or cool evening when soil is slightly moist. Avoid applying during hot midday sun or right before heavy rain.",
