@@ -9,6 +9,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- Top Bar: App Branding & Language Switcher -->
     <header class="app-header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
@@ -43,13 +44,14 @@
             <button type="button" class="lang-menu-item" role="menuitem" data-lang="ne">नेपाली (Nepali)</button>
             <button type="button" class="lang-menu-item" role="menuitem" data-lang="ta">தமிழ் (Tamil)</button>
             <button type="button" class="lang-menu-item" role="menuitem" data-lang="ar">العربية (Arabic)</button>
+            <button type="button" class="lang-menu-item" role="menuitem" data-lang="fil">Filipino (Tagalog)</button>
           </div>
         </div>
       </nav>
     </header>
 
     <main class="app-main">
-
+      <!-- Step 1: Photo Capture / Upload -->
       <section class="card" aria-labelledby="uploadHeading">
         <div class="section-head">
           <span class="step-badge">1</span>
@@ -58,6 +60,8 @@
         <p class="section-hint" data-i18n="uploadHint">
           Hold the phone close to a single leaf in bright daylight for the best check.
         </p>
+
+        <!-- Hidden native file input supporting mobile camera capture -->
         <input
           type="file"
           id="photoInput"
@@ -79,10 +83,10 @@
           <span id="sampleBadge" class="sample-badge hidden" data-i18n="sampleBadge">Sample Photo</span>
         </div>
 
-
+        <!-- Inline Status / Validation Message -->
         <p id="statusMessage" class="status-message hidden" role="alert"></p>
 
-
+        <!-- Primary Action Buttons -->
         <div class="button-stack">
           <label for="photoInput" class="btn btn-secondary" data-i18n="choosePhotoBtn">
             Take / Choose Photo
@@ -97,7 +101,7 @@
         </div>
       </section>
 
-  
+      <!-- Step 2: Diagnosis Result Card -->
       <section class="card result-card hidden" id="resultCard" aria-labelledby="resultHeading" aria-live="polite">
         <div class="section-head">
           <span class="step-badge step-badge-success">2</span>
@@ -131,7 +135,7 @@
         </div>
       </section>
 
-  
+      <!-- Step 3: Crop Helper Quick Questions & Chat -->
       <section class="card" aria-labelledby="helperHeading">
         <div class="section-head">
           <span class="step-badge">3</span>
@@ -141,7 +145,7 @@
           Tap a quick question or type your own to get simple follow-up advice.
         </p>
 
-
+        <!-- Quick-question chips -->
         <div class="chip-group" id="quickChips" role="group" aria-label="Quick questions">
           <button type="button" class="chip" data-topic="when_to_apply" data-i18n="chipWhenToApply">
             When should I apply?
@@ -157,10 +161,10 @@
           </button>
         </div>
 
-
+        <!-- Helper conversation messages -->
         <div class="chat-box" id="chatBox" aria-live="polite"></div>
 
-    
+        <!-- Custom question input -->
         <form class="chat-form" id="chatForm">
           <label for="chatInput" class="sr-only" data-i18n="chatInputPlaceholder">Ask a follow-up question…</label>
           <input
@@ -177,7 +181,7 @@
         </form>
       </section>
 
-     
+      <!-- Disclaimer Banner -->
       <aside class="disclaimer" role="note">
         <strong data-i18n="disclaimerTitle">Important Note:</strong>
         <span data-i18n="disclaimerText">
@@ -191,7 +195,7 @@
     </footer>
   </div>
 
-  
+  <!-- Scripts loaded in dependency order (no build step required) -->
   <script src="translations.js"></script>
   <script src="mockData.js"></script>
   <script src="app.js"></script>
