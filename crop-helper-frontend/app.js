@@ -1,16 +1,20 @@
 (function () {
   "use strict";
 
-  const API_BASE_URL = "";
+  const API_BASE_URL = "https://spruce-backend.deployxa.online";
+  const HISTORY_STORAGE_KEY = "crophelper_scan_history_v1";
+  const MAX_HISTORY_ITEMS = 15;
 
   const state = {
     language: "en",
+    activeTab: "check",
     selectedFile: null,
-    selectedSampleIndex: -1,
-    isUsingSample: false,
+    previewDataUrl: "",
     lastDiagnosis: null,
-    lastDiagnosisSampleIdx: 0,
     isAnalyzing: false,
+    guideFilter: "all",
+    guideSearch: "",
+    history: [],
   };
 
   const PRIMARY_LANGS = new Set(["en", "hi"]);
@@ -27,14 +31,15 @@
     moreLangLabel: document.getElementById("moreLangLabel"),
     moreLangMenu: document.getElementById("moreLangMenu"),
     moreLangItems: document.querySelectorAll(".lang-menu-item[data-lang]"),
+    navTabs: document.querySelectorAll(".nav-tab[data-tab]"),
+    panelCheck: document.getElementById("panelCheck"),
+    panelGuide: document.getElementById("panelGuide"),
+    panelHistory: document.getElementById("panelHistory"),
     photoInput: document.getElementById("photoInput"),
     previewImage: document.getElementById("previewImage"),
     previewPlaceholder: document.getElementById("previewPlaceholder"),
-    sampleBadge: document.getElementById("sampleBadge"),
     statusMessage: document.getElementById("statusMessage"),
-    trySampleBtn: document.getElementById("trySampleBtn"),
     analyzeBtn: document.getElementById("analyzeBtn"),
-    analyzeSpinner: document.getElementById("analyzeSpinner"),
     resultCard: document.getElementById("resultCard"),
     resCropName: document.getElementById("resCropName"),
     resIssueDetected: document.getElementById("resIssueDetected"),
@@ -45,6 +50,11 @@
     chatBox: document.getElementById("chatBox"),
     chatForm: document.getElementById("chatForm"),
     chatInput: document.getElementById("chatInput"),
+    guideSearchInput: document.getElementById("guideSearchInput"),
+    guideFilters: document.getElementById("guideFilters"),
+    guideContent: document.getElementById("guideContent"),
+    historyList: document.getElementById("historyList"),
+    clearHistoryBtn: document.getElementById("clearHistoryBtn"),
   };
 
   function t(key) {
@@ -55,6 +65,28 @@
   function closeMoreLangMenu() {
     el.moreLangMenu.classList.add("hidden");
     el.moreLangBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+
+    el.panelCheck.classList.toggle("hidden", tabName !== "check");
+    el.panelGuide.classList.toggle("hidden", tabName !== "guide");
+    el.panelHistory.classList.toggle("hidden", tabName !== "history");
+
+    el.navTabs.forEach((btn) => {
+      const active = btn.getAttribute("data-tab") === tabName;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    if (tabName === "guide") {
+      renderFertilizerGuide();
+    } else if (tabName === "history") {
+      renderHistory();
+    }
+
+    window.scrollTo(0, 0);
   }
 
   function applyTranslations() {
@@ -93,19 +125,12 @@
       item.classList.toggle("active", isActive);
     });
 
-    if (state.lastDiagnosis && !el.resultCard.classList.contains("hidden")) {
-      const mockItem = MOCK_DIAGNOSES[state.lastDiagnosisSampleIdx];
-      if (mockItem && state.lastDiagnosis._isMock) {
-        renderDiagnosis({
-          ...mockItem.data[state.language],
-          _isMock: true,
-        });
-      }
-    }
-
     if (el.chatBox.children.length === 1 && el.chatBox.firstElementChild.dataset.role === "welcome") {
       el.chatBox.firstElementChild.textContent = t("chatWelcome");
     }
+
+    renderFertilizerGuide();
+    renderHistory();
   }
 
   function showStatus(message, type = "error") {
@@ -122,18 +147,16 @@
     el.statusMessage.classList.remove("info");
   }
 
-  function setPreview(src, isSample) {
+  function setPreview(src) {
+    state.previewDataUrl = src;
     el.previewImage.src = src;
     el.previewImage.classList.remove("hidden");
     el.previewPlaceholder.classList.add("hidden");
-    el.sampleBadge.classList.toggle("hidden", !isSample);
   }
 
   function setAnalyzingState(isLoading) {
     state.isAnalyzing = isLoading;
     el.analyzeBtn.disabled = isLoading;
-    el.trySampleBtn.disabled = isLoading;
-    el.analyzeSpinner.classList.toggle("hidden", !isLoading);
 
     const labelSpan = el.analyzeBtn.querySelector(".btn-label");
     if (labelSpan) {
@@ -150,7 +173,298 @@
     el.resSimpleExplanation.textContent = data.simple_explanation || "—";
 
     el.resultCard.classList.remove("hidden");
-    el.resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      state.history = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      state.history = [];
+    }
+  }
+
+  function persistHistory() {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.history));
+    } catch {
+      while (state.history.length > 1) {
+        state.history.pop();
+        try {
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.history));
+          return;
+        } catch {
+          continue;
+        }
+      }
+    }
+  }
+
+  function compressThumbnail(src) {
+    return new Promise((resolve) => {
+      if (!src) {
+        resolve("");
+        return;
+      }
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const maxSize = 180;
+          const scale = Math.min(1, maxSize / Math.max(img.width || maxSize, img.height || maxSize));
+          const w = Math.max(1, Math.round((img.width || maxSize) * scale));
+          const h = Math.max(1, Math.round((img.height || maxSize) * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve("");
+            return;
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.65));
+        } catch {
+          resolve("");
+        }
+      };
+      img.onerror = function () {
+        resolve("");
+      };
+      img.src = src;
+    });
+  }
+
+  async function saveScanToHistory(diagnosis) {
+    const thumb = await compressThumbnail(state.previewDataUrl);
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      savedAt: new Date().toISOString(),
+      thumbnail: thumb,
+      diagnosis: {
+        language: diagnosis.language || state.language,
+        crop_name: diagnosis.crop_name || "",
+        issue_detected: diagnosis.issue_detected || "",
+        recommended_fertilizer: diagnosis.recommended_fertilizer || "",
+        application_tip: diagnosis.application_tip || "",
+        simple_explanation: diagnosis.simple_explanation || "",
+      },
+    };
+
+    state.history.unshift(entry);
+    if (state.history.length > MAX_HISTORY_ITEMS) {
+      state.history = state.history.slice(0, MAX_HISTORY_ITEMS);
+    }
+    persistHistory();
+    renderHistory();
+  }
+
+  function formatDate(isoString) {
+    try {
+      return new Date(isoString).toLocaleDateString(state.language, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return isoString.slice(0, 10);
+    }
+  }
+
+  function renderHistory() {
+    el.historyList.innerHTML = "";
+    el.clearHistoryBtn.classList.toggle("hidden", state.history.length === 0);
+
+    if (state.history.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = t("historyEmpty");
+      el.historyList.appendChild(empty);
+      return;
+    }
+
+    state.history.forEach((entry) => {
+      const card = document.createElement("article");
+      card.className = "history-card";
+
+      if (entry.thumbnail) {
+        const img = document.createElement("img");
+        img.className = "history-thumb";
+        img.src = entry.thumbnail;
+        img.alt = entry.diagnosis.crop_name || "Saved crop photo";
+        card.appendChild(img);
+      }
+
+      const body = document.createElement("div");
+      body.className = "history-body";
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "history-meta-row";
+
+      const dateEl = document.createElement("span");
+      dateEl.className = "history-date";
+      dateEl.textContent = formatDate(entry.savedAt);
+      metaRow.appendChild(dateEl);
+
+      const cropEl = document.createElement("p");
+      cropEl.className = "history-crop";
+      cropEl.textContent = entry.diagnosis.crop_name || "—";
+
+      const issueEl = document.createElement("p");
+      issueEl.className = "history-issue";
+      issueEl.textContent = entry.diagnosis.issue_detected || "—";
+
+      const fertEl = document.createElement("p");
+      fertEl.className = "history-fert";
+      fertEl.textContent = entry.diagnosis.recommended_fertilizer || "—";
+
+      const actions = document.createElement("div");
+      actions.className = "history-actions";
+
+      const viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "btn btn-secondary btn-sm";
+      viewBtn.textContent = t("historyOpen");
+      viewBtn.addEventListener("click", () => {
+        if (entry.thumbnail) {
+          setPreview(entry.thumbnail);
+        }
+        renderDiagnosis(entry.diagnosis);
+        switchTab("check");
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger-outline btn-sm";
+      delBtn.textContent = t("historyDelete");
+      delBtn.addEventListener("click", () => {
+        state.history = state.history.filter((item) => item.id !== entry.id);
+        persistHistory();
+        renderHistory();
+      });
+
+      actions.appendChild(viewBtn);
+      actions.appendChild(delBtn);
+
+      body.appendChild(metaRow);
+      body.appendChild(cropEl);
+      body.appendChild(issueEl);
+      body.appendChild(fertEl);
+      body.appendChild(actions);
+
+      card.appendChild(body);
+      el.historyList.appendChild(card);
+    });
+  }
+
+  function renderFertilizerGuide() {
+    if (typeof FERTILIZER_GROUPS === "undefined") return;
+
+    const query = state.guideSearch.trim().toLowerCase();
+    const lang = state.language;
+    el.guideContent.innerHTML = "";
+
+    let renderedCount = 0;
+
+    FERTILIZER_GROUPS.forEach((group) => {
+      if (state.guideFilter !== "all" && group.id !== state.guideFilter) {
+        return;
+      }
+
+      const groupTitle = group.title[lang] || group.title.en;
+      const groupSymptoms = group.symptoms[lang] || group.symptoms.en;
+
+      const matchedItems = group.items.filter((item) => {
+        if (!query) return true;
+        const haystack = [
+          item.grade,
+          item.name[lang],
+          item.name.en,
+          item.bestFor[lang],
+          item.bestFor.en,
+          item.note[lang],
+          item.note.en,
+          groupTitle,
+          group.title.en,
+          groupSymptoms,
+          group.symptoms.en,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (matchedItems.length === 0) return;
+
+      renderedCount += matchedItems.length;
+
+      const section = document.createElement("section");
+      section.className = "guide-group";
+
+      const title = document.createElement("h3");
+      title.className = "guide-group-title";
+      title.textContent = groupTitle;
+      section.appendChild(title);
+
+      if (groupSymptoms) {
+        const symptoms = document.createElement("p");
+        symptoms.className = "guide-symptoms";
+        const strong = document.createElement("strong");
+        strong.textContent = t("guideSymptomsLabel") + ": ";
+        symptoms.appendChild(strong);
+        symptoms.appendChild(document.createTextNode(groupSymptoms));
+        section.appendChild(symptoms);
+      }
+
+      const itemsWrap = document.createElement("div");
+      itemsWrap.className = "guide-items";
+
+      matchedItems.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "fert-card";
+
+        const head = document.createElement("div");
+        head.className = "fert-head";
+
+        const name = document.createElement("h4");
+        name.className = "fert-name";
+        name.textContent = item.name[lang] || item.name.en;
+
+        const grade = document.createElement("span");
+        grade.className = "fert-grade";
+        grade.textContent = item.grade;
+
+        head.appendChild(name);
+        head.appendChild(grade);
+
+        const bestFor = document.createElement("p");
+        bestFor.className = "fert-meta";
+        const bestLabel = document.createElement("strong");
+        bestLabel.textContent = t("guideBestForLabel") + ": ";
+        bestFor.appendChild(bestLabel);
+        bestFor.appendChild(document.createTextNode(item.bestFor[lang] || item.bestFor.en));
+
+        const note = document.createElement("p");
+        note.className = "fert-note";
+        note.textContent = item.note[lang] || item.note.en;
+
+        card.appendChild(head);
+        card.appendChild(bestFor);
+        card.appendChild(note);
+        itemsWrap.appendChild(card);
+      });
+
+      section.appendChild(itemsWrap);
+      el.guideContent.appendChild(section);
+    });
+
+    if (renderedCount === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = t("guideEmpty");
+      el.guideContent.appendChild(empty);
+    }
   }
 
   function handlePhotoSelected(event) {
@@ -159,32 +473,16 @@
 
     clearStatus();
     state.selectedFile = file;
-    state.isUsingSample = false;
 
     const reader = new FileReader();
     reader.onload = function (loadEvent) {
-      setPreview(loadEvent.target.result, false);
+      setPreview(loadEvent.target.result);
     };
     reader.readAsDataURL(file);
   }
 
-  function handleTrySample() {
-    clearStatus();
-    state.selectedSampleIndex = (state.selectedSampleIndex + 1) % MOCK_DIAGNOSES.length;
-    const sample = MOCK_DIAGNOSES[state.selectedSampleIndex];
-
-    state.selectedFile = null;
-    state.isUsingSample = true;
-    el.photoInput.value = "";
-
-    setPreview(sample.sampleImage, true);
-
-    const label = sample.sampleLabel[state.language] || sample.sampleLabel.en;
-    showStatus(t("sampleLoadedMsg").replace("{label}", label), "info");
-  }
-
   async function handleAnalyzeCrop() {
-    if (!state.selectedFile && !state.isUsingSample) {
+    if (!state.selectedFile) {
       showStatus(t("errorNoPhoto"), "error");
       return;
     }
@@ -193,21 +491,24 @@
     setAnalyzingState(true);
 
     try {
+      const formData = new FormData();
+      formData.append("image", state.selectedFile);
+      formData.append("language", state.language);
 
-      void API_BASE_URL;
+      const response = await fetch(`${API_BASE_URL}/analyze-crop`, {
+        method: "POST",
+        body: formData,
+      });
 
-      await new Promise((resolve) => setTimeout(resolve, 650));
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.detail || payload.error || "Analysis request failed.");
+      }
 
-      const mockIdx = state.isUsingSample && state.selectedSampleIndex >= 0
-        ? state.selectedSampleIndex
-        : 0;
-      state.lastDiagnosisSampleIdx = mockIdx;
-
-      const localizedResult = {
-        ...MOCK_DIAGNOSES[mockIdx].data[state.language],
-        _isMock: true,
-      };
-      renderDiagnosis(localizedResult);
+      renderDiagnosis(payload);
+      await saveScanToHistory(payload);
+    } catch (error) {
+      showStatus(error.message || "Could not reach backend server.", "error");
     } finally {
       setAnalyzingState(false);
     }
@@ -225,42 +526,49 @@
     return bubble;
   }
 
-  async function askHelper(questionText, topicKey) {
+  async function askHelper(questionText) {
     const trimmed = questionText.trim();
     if (!trimmed) return;
 
     appendChatMessage(trimmed, "user");
     const thinkingBubble = appendChatMessage(t("thinkingMsg"), "bot");
 
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    try {
+      let diagnosisPayload = null;
+      if (state.lastDiagnosis) {
+        diagnosisPayload = {
+          language: state.lastDiagnosis.language || state.language,
+          crop_name: state.lastDiagnosis.crop_name || "",
+          issue_detected: state.lastDiagnosis.issue_detected || "",
+          recommended_fertilizer: state.lastDiagnosis.recommended_fertilizer || "",
+          application_tip: state.lastDiagnosis.application_tip || "",
+          simple_explanation: state.lastDiagnosis.simple_explanation || "",
+        };
+      }
 
-    const replySet = resolveMockReply(trimmed, topicKey);
-    thinkingBubble.textContent = replySet[state.language] || replySet.en;
-  }
+      const response = await fetch(`${API_BASE_URL}/ask-helper`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language: state.language,
+          question: trimmed,
+          diagnosis: diagnosisPayload,
+        }),
+      });
 
-  function resolveMockReply(questionText, topicKey) {
-    if (topicKey && MOCK_HELPER_REPLIES[topicKey]) {
-      return MOCK_HELPER_REPLIES[topicKey];
-    }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.detail || payload.error || "Helper request failed.");
+      }
 
-    const q = questionText.toLowerCase();
-    if (q.includes("when") || q.includes("time") || q.includes("कब") || q.includes("कहिले") || q.includes("எப்போது") || q.includes("متى") || q.includes("kailan")) {
-      return MOCK_HELPER_REPLIES.when_to_apply;
+      thinkingBubble.textContent = payload.answer || "";
+    } catch (error) {
+      thinkingBubble.textContent = error.message || "Could not reach backend server.";
     }
-    if (q.includes("organic") || q.includes("compost") || q.includes("जैविक") || q.includes("இயற்கை") || q.includes("عضوي") || q.includes("organiko")) {
-      return MOCK_HELPER_REPLIES.organic_option;
-    }
-    if (q.includes("how much") || q.includes("dose") || q.includes("amount") || q.includes("मात्रा") || q.includes("எவ்வளவு") || q.includes("الكمية") || q.includes("gaano")) {
-      return MOCK_HELPER_REPLIES.dosage;
-    }
-    if (q.includes("water") || q.includes("irriga") || q.includes("पानी") || q.includes("தண்ணீர்") || q.includes("الري") || q.includes("ماء") || q.includes("tubig") || q.includes("dilig")) {
-      return MOCK_HELPER_REPLIES.watering;
-    }
-
-    return MOCK_HELPER_REPLIES.fallback;
   }
 
   function init() {
+    loadHistory();
 
     el.langButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -303,17 +611,20 @@
       }
     });
 
+    el.navTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-tab");
+        if (tab) switchTab(tab);
+      });
+    });
+
     el.photoInput.addEventListener("change", handlePhotoSelected);
-
-    el.trySampleBtn.addEventListener("click", handleTrySample);
-
     el.analyzeBtn.addEventListener("click", handleAnalyzeCrop);
 
     el.quickChips.addEventListener("click", (event) => {
       const chip = event.target.closest(".chip");
       if (!chip) return;
-      const topic = chip.getAttribute("data-topic");
-      askHelper(chip.textContent, topic);
+      askHelper(chip.textContent);
     });
 
     el.chatForm.addEventListener("submit", (event) => {
@@ -321,7 +632,30 @@
       const question = el.chatInput.value;
       if (!question.trim()) return;
       el.chatInput.value = "";
-      askHelper(question, null);
+      askHelper(question);
+    });
+
+    el.guideSearchInput.addEventListener("input", (event) => {
+      state.guideSearch = event.target.value;
+      renderFertilizerGuide();
+    });
+
+    el.guideFilters.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-filter]");
+      if (!btn) return;
+      state.guideFilter = btn.getAttribute("data-filter");
+      el.guideFilters.querySelectorAll("[data-filter]").forEach((chip) => {
+        chip.classList.toggle("active", chip === btn);
+      });
+      renderFertilizerGuide();
+    });
+
+    el.clearHistoryBtn.addEventListener("click", () => {
+      if (window.confirm(t("historyConfirmClear"))) {
+        state.history = [];
+        persistHistory();
+        renderHistory();
+      }
     });
 
     appendChatMessage(t("chatWelcome"), "bot", "welcome");
