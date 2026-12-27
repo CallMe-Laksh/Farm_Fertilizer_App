@@ -19,7 +19,10 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://127.0.0.1:5500",
-        "http://localhost:5500"
+        "http://localhost:5500",
+        "lustrous-unicorn-dffa67.netlify.app",
+        "https://yourdomain.xyz",
+        "https://www.yourdomain.xyz"
     ],
     allow_credentials=True,
     allow_methods=["*"],
