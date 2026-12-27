@@ -3,25 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1b4d2e" />
-  <title>CropHelper — Fertilizer Finder &amp; Leaf Check</title>
+  <meta name="theme-color" content="#2e6b36" />
+  <title>Spruce — Fertilizer &amp; Leaf Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="brand-title" data-i18n="appTitle">CropHelper</h1>
-          <p class="brand-subtitle" data-i18n="appSubtitle">Fertilizer Finder &amp; Leaf Check</p>
-        </div>
-      </div>
+      <a href="#top" class="wordmark" id="top">Spruce</a>
 
       <nav class="lang-switcher" aria-label="Language switcher">
         <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
@@ -50,141 +45,218 @@
     </header>
 
     <main class="app-main">
-      <section class="card" aria-labelledby="uploadHeading">
-        <div class="section-head">
-          <span class="step-badge">1</span>
-          <h2 id="uploadHeading" data-i18n="uploadTitle">Take or Upload a Leaf Photo</h2>
-        </div>
-        <p class="section-hint" data-i18n="uploadHint">
-          Hold the phone close to a single leaf in bright daylight for the best check.
-        </p>
-
-        <input
-          type="file"
-          id="photoInput"
-          class="sr-only"
-          accept="image/*"
-          capture="environment"
-        />
-
-        <div class="preview-frame" id="previewFrame">
-          <div class="preview-placeholder" id="previewPlaceholder">
-            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-              <circle cx="12" cy="13" r="3"/>
-            </svg>
-            <p data-i18n="noPhotoText">No photo selected yet</p>
+      <div id="panelCheck" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCheck">
+        <section class="card" aria-labelledby="uploadHeading">
+          <div class="section-head">
+            <span class="section-kicker">01</span>
+            <h2 id="uploadHeading" data-i18n="uploadTitle">Take or Upload a Leaf Photo</h2>
           </div>
-          <img id="previewImage" class="preview-img hidden" alt="Selected crop leaf preview" />
-          <span id="sampleBadge" class="sample-badge hidden" data-i18n="sampleBadge">Sample Photo</span>
-        </div>
+          <p class="section-hint" data-i18n="uploadHint">
+            Hold the phone close to a single leaf in bright daylight for the best check.
+          </p>
 
-        <p id="statusMessage" class="status-message hidden" role="alert"></p>
-
-        <div class="button-stack">
-          <label for="photoInput" class="btn btn-secondary" data-i18n="choosePhotoBtn">
-            Take / Choose Photo
-          </label>
-          <button type="button" id="trySampleBtn" class="btn btn-outline" data-i18n="trySampleBtn">
-            Try Sample Photo
-          </button>
-          <button type="button" id="analyzeBtn" class="btn btn-primary">
-            <span class="btn-label" data-i18n="analyzeBtn">Analyze Crop</span>
-            <span class="spinner hidden" id="analyzeSpinner" aria-hidden="true"></span>
-          </button>
-        </div>
-      </section>
-
-      <section class="card result-card hidden" id="resultCard" aria-labelledby="resultHeading" aria-live="polite">
-        <div class="section-head">
-          <span class="step-badge step-badge-success">2</span>
-          <h2 id="resultHeading" data-i18n="resultTitle">Diagnosis Result</h2>
-        </div>
-
-        <div class="result-grid">
-          <div class="result-item">
-            <span class="result-label" data-i18n="labelCropName">Crop</span>
-            <p class="result-value" id="resCropName">—</p>
-          </div>
-          <div class="result-item">
-            <span class="result-label" data-i18n="labelIssueDetected">Issue Detected</span>
-            <p class="result-value result-issue" id="resIssueDetected">—</p>
-          </div>
-        </div>
-
-        <div class="highlight-box">
-          <span class="result-label" data-i18n="labelRecommendedFertilizer">Recommended Fertilizer</span>
-          <p class="highlight-value" id="resFertilizer">—</p>
-        </div>
-
-        <div class="info-block">
-          <h3 class="info-heading" data-i18n="labelApplicationTip">Application Tip</h3>
-          <p class="info-text" id="resApplicationTip">—</p>
-        </div>
-
-        <div class="info-block">
-          <h3 class="info-heading" data-i18n="labelSimpleExplanation">Simple Explanation</h3>
-          <p class="info-text" id="resSimpleExplanation">—</p>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="helperHeading">
-        <div class="section-head">
-          <span class="step-badge">3</span>
-          <h2 id="helperHeading" data-i18n="helperTitle">Ask Crop Helper</h2>
-        </div>
-        <p class="section-hint" data-i18n="helperHint">
-          Tap a quick question or type your own to get simple follow-up advice.
-        </p>
-
-        <div class="chip-group" id="quickChips" role="group" aria-label="Quick questions">
-          <button type="button" class="chip" data-topic="when_to_apply" data-i18n="chipWhenToApply">
-            When should I apply?
-          </button>
-          <button type="button" class="chip" data-topic="organic_option" data-i18n="chipOrganicOption">
-            Organic option?
-          </button>
-          <button type="button" class="chip" data-topic="dosage" data-i18n="chipDosage">
-            How much to use?
-          </button>
-          <button type="button" class="chip" data-topic="watering" data-i18n="chipWatering">
-            Watering after applying?
-          </button>
-        </div>
-
-        <div class="chat-box" id="chatBox" aria-live="polite"></div>
-
-        <form class="chat-form" id="chatForm">
-          <label for="chatInput" class="sr-only" data-i18n="chatInputPlaceholder">Ask a follow-up question…</label>
           <input
-            type="text"
-            id="chatInput"
-            class="chat-input"
-            data-i18n-placeholder="chatInputPlaceholder"
-            placeholder="Ask a follow-up question…"
-            autocomplete="off"
+            type="file"
+            id="photoInput"
+            class="sr-only"
+            accept="image/*"
+            capture="environment"
           />
-          <button type="submit" id="sendChatBtn" class="btn btn-primary chat-send-btn" data-i18n="sendBtn">
-            Send
-          </button>
-        </form>
-      </section>
 
-      <aside class="disclaimer" role="note">
-        <strong data-i18n="disclaimerTitle">Important Note:</strong>
-        <span data-i18n="disclaimerText">
-          AI photo checks are guidance only and do not replace proper soil testing or advice from your local agriculture officer.
-        </span>
-      </aside>
+          <div class="preview-frame" id="previewFrame">
+            <div class="preview-placeholder" id="previewPlaceholder">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+              <p data-i18n="noPhotoText">No photo selected yet</p>
+            </div>
+            <img id="previewImage" class="preview-img hidden" alt="Selected crop leaf preview" />
+          </div>
+
+          <p id="statusMessage" class="status-message hidden" role="alert"></p>
+
+          <div class="button-stack">
+            <label for="photoInput" class="btn btn-secondary" data-i18n="choosePhotoBtn">
+              Take / Choose Photo
+            </label>
+            <button type="button" id="analyzeBtn" class="btn btn-primary">
+              <span class="btn-label" data-i18n="analyzeBtn">Analyze Crop</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card result-card hidden" id="resultCard" aria-labelledby="resultHeading" aria-live="polite">
+          <div class="section-head">
+            <span class="section-kicker section-kicker-sage">02</span>
+            <h2 id="resultHeading" data-i18n="resultTitle">Diagnosis Result</h2>
+          </div>
+
+          <div class="result-grid">
+            <div class="result-item">
+              <span class="result-label" data-i18n="labelCropName">Crop</span>
+              <p class="result-value" id="resCropName">—</p>
+            </div>
+            <div class="result-item">
+              <span class="result-label" data-i18n="labelIssueDetected">Issue Detected</span>
+              <p class="result-value result-issue" id="resIssueDetected">—</p>
+            </div>
+          </div>
+
+          <div class="highlight-box">
+            <span class="result-label" data-i18n="labelRecommendedFertilizer">Recommended Fertilizer</span>
+            <p class="highlight-value" id="resFertilizer">—</p>
+          </div>
+
+          <div class="info-block">
+            <h3 class="info-heading" data-i18n="labelApplicationTip">Application Tip</h3>
+            <p class="info-text" id="resApplicationTip">—</p>
+          </div>
+
+          <div class="info-block">
+            <h3 class="info-heading" data-i18n="labelSimpleExplanation">Simple Explanation</h3>
+            <p class="info-text" id="resSimpleExplanation">—</p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="helperHeading">
+          <div class="section-head">
+            <span class="section-kicker">03</span>
+            <h2 id="helperHeading" data-i18n="helperTitle">Ask Spruce</h2>
+          </div>
+          <p class="section-hint" data-i18n="helperHint">
+            Tap a quick question or type your own to get simple follow-up advice.
+          </p>
+
+          <div class="chip-group" id="quickChips" role="group" aria-label="Quick questions">
+            <button type="button" class="chip" data-topic="when_to_apply" data-i18n="chipWhenToApply">
+              When should I apply?
+            </button>
+            <button type="button" class="chip" data-topic="organic_option" data-i18n="chipOrganicOption">
+              Organic option?
+            </button>
+            <button type="button" class="chip" data-topic="dosage" data-i18n="chipDosage">
+              How much to use?
+            </button>
+            <button type="button" class="chip" data-topic="watering" data-i18n="chipWatering">
+              Watering after applying?
+            </button>
+          </div>
+
+          <div class="chat-box" id="chatBox" aria-live="polite"></div>
+
+          <form class="chat-form" id="chatForm">
+            <label for="chatInput" class="sr-only" data-i18n="chatInputPlaceholder">Ask a follow-up question…</label>
+            <input
+              type="text"
+              id="chatInput"
+              class="text-input"
+              data-i18n-placeholder="chatInputPlaceholder"
+              placeholder="Ask a follow-up question…"
+              autocomplete="off"
+            />
+            <button type="submit" id="sendChatBtn" class="btn btn-primary chat-send-btn" data-i18n="sendBtn">
+              Send
+            </button>
+          </form>
+        </section>
+
+        <aside class="disclaimer" role="note">
+          <strong data-i18n="disclaimerTitle">Important Note:</strong>
+          <span data-i18n="disclaimerText">
+            AI photo checks are guidance only and do not replace proper soil testing or advice from your local agriculture officer.
+          </span>
+        </aside>
+      </div>
+
+      <div id="panelGuide" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnGuide">
+        <section class="card">
+          <h2 class="panel-title" data-i18n="guideTitle">Fertilizer Guide</h2>
+          <p class="section-hint" data-i18n="guideSubtitle">
+            Quick offline reference grouped by deficiency and crop need.
+          </p>
+
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              type="search"
+              id="guideSearchInput"
+              class="text-input search-input"
+              data-i18n-placeholder="guideSearchPlaceholder"
+              placeholder="Search fertilizer, crop, or symptom…"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-strip" id="guideFilters" role="group" aria-label="Fertilizer categories">
+            <button type="button" class="chip chip-sm active" data-filter="all" data-i18n="filterAll">All</button>
+            <button type="button" class="chip chip-sm" data-filter="nitrogen" data-i18n="filterNitrogen">Nitrogen</button>
+            <button type="button" class="chip chip-sm" data-filter="phosphorus" data-i18n="filterPhosphorus">Phosphorus</button>
+            <button type="button" class="chip chip-sm" data-filter="potassium" data-i18n="filterPotassium">Potassium</button>
+            <button type="button" class="chip chip-sm" data-filter="npk" data-i18n="filterNpk">NPK</button>
+            <button type="button" class="chip chip-sm" data-filter="secondary" data-i18n="filterSecondary">Secondary</button>
+            <button type="button" class="chip chip-sm" data-filter="micro" data-i18n="filterMicro">Micro</button>
+          </div>
+        </section>
+
+        <div id="guideContent" class="guide-content"></div>
+      </div>
+
+      <div id="panelHistory" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnHistory">
+        <section class="card">
+          <div class="history-header">
+            <div>
+              <h2 class="panel-title" data-i18n="historyTitle">Saved Scans</h2>
+              <p class="section-hint history-hint" data-i18n="historySubtitle">
+                Stored privately on this device (up to 15 recent checks).
+              </p>
+            </div>
+            <button type="button" id="clearHistoryBtn" class="btn btn-outline btn-sm hidden" data-i18n="historyClearAll">
+              Clear All
+            </button>
+          </div>
+
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </div>
+
+      <footer class="app-footer">
+        <p data-i18n="footerNote">Spruce AI — practical guidance for farmers.</p>
+      </footer>
     </main>
 
-    <footer class="app-footer">
-      <p data-i18n="footerNote">Offline Demo Mode — sample data active until backend API is connected.</p>
-    </footer>
+    <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+      <button type="button" id="tabBtnCheck" class="nav-tab active" role="tab" aria-selected="true" aria-controls="panelCheck" data-tab="check">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+        <span data-i18n="tabCheck">Check</span>
+      </button>
+
+      <button type="button" id="tabBtnGuide" class="nav-tab" role="tab" aria-selected="false" aria-controls="panelGuide" data-tab="guide">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <span data-i18n="tabGuide">Guide</span>
+      </button>
+
+      <button type="button" id="tabBtnHistory" class="nav-tab" role="tab" aria-selected="false" aria-controls="panelHistory" data-tab="history">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l4 2"/>
+        </svg>
+        <span data-i18n="tabHistory">History</span>
+      </button>
+    </nav>
   </div>
 
   <script src="translations.js"></script>
-  <script src="mockData.js"></script>
+  <script src="fertilizerData.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
