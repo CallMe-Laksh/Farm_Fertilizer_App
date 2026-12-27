@@ -87,7 +87,7 @@ async def analyze_crop(
 ):
     if image.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(
-            status_code=900,
+            status_code=415,
             detail="Unsupported image format."
         )
 
@@ -101,7 +101,7 @@ async def analyze_crop(
 
     if len(image_bytes) > MAX_IMAGE_SIZE:
         raise HTTPException(
-            status_code=500,
+            status_code=413,
             detail="Image exceeds 5 MB."
         )
     
@@ -109,7 +109,7 @@ async def analyze_crop(
         with Image.open(BytesIO(image_bytes)) as img:
             if img.format not in ALLOWED_FORMATS:
                 raise HTTPException(
-                    status_code=600,
+                    status_code=400,
                     detail="Invalid image format."
                 )
 
@@ -120,7 +120,7 @@ async def analyze_crop(
 
     except Exception:
         raise HTTPException(
-            status_code=700,
+            status_code=400,
             detail="Invalid image."
         )
     try:
