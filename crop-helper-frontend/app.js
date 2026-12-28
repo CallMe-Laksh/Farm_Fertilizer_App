@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const API_BASE_URL = "https://spruce-backend.deployxa.online";
+  const API_BASE_URL = "https://spruce-backend-b0f6d302.deployxa.online/";
   const HISTORY_STORAGE_KEY = "crophelper_scan_history_v1";
   const MAX_HISTORY_ITEMS = 15;
 
