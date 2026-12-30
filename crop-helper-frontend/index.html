@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2e6b36" />
   <title>Spruce — Fertilizer &amp; Leaf Guide</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -18,9 +19,9 @@
     <header class="app-header">
       <a href="#top" class="wordmark" id="top">Spruce</a>
 
-      <nav class="lang-switcher" aria-label="Language switcher">
-        <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
-        <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिन्दी</button>
+      <nav class="lang-switcher" aria-label="Language switcher" data-i18n-aria-label="languageSwitcherLabel">
+        <button type="button" class="lang-btn active" data-lang="en" lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="hi" lang="hi" aria-pressed="false">हिन्दी</button>
         <div class="lang-more">
           <button
             type="button"
@@ -31,14 +32,16 @@
             aria-controls="moreLangMenu"
             aria-label="More languages"
             title="More languages"
+            data-i18n-aria-label="moreLanguagesLabel"
+            data-i18n-title="moreLanguagesLabel"
           >
             <span id="moreLangLabel">+</span>
           </button>
-          <div id="moreLangMenu" class="lang-menu hidden" role="menu" aria-label="Additional languages">
-            <button type="button" class="lang-menu-item" role="menuitem" data-lang="ne">नेपाली (Nepali)</button>
-            <button type="button" class="lang-menu-item" role="menuitem" data-lang="ta">தமிழ் (Tamil)</button>
-            <button type="button" class="lang-menu-item" role="menuitem" data-lang="ar">العربية (Arabic)</button>
-            <button type="button" class="lang-menu-item" role="menuitem" data-lang="fil">Filipino (Tagalog)</button>
+          <div id="moreLangMenu" class="lang-menu hidden" role="menu" aria-label="Additional languages" data-i18n-aria-label="moreLanguagesLabel">
+            <button type="button" class="lang-menu-item" role="menuitem" data-lang="ne" lang="ne">नेपाली (Nepali)</button>
+            <button type="button" class="lang-menu-item" role="menuitem" data-lang="ta" lang="ta">தமிழ் (Tamil)</button>
+            <button type="button" class="lang-menu-item" role="menuitem" data-lang="ar" lang="ar">العربية (Arabic)</button>
+            <button type="button" class="lang-menu-item" role="menuitem" data-lang="fil" lang="fil">Filipino (Tagalog)</button>
           </div>
         </div>
       </nav>
@@ -71,10 +74,13 @@
               </svg>
               <p data-i18n="noPhotoText">No photo selected yet</p>
             </div>
-            <img id="previewImage" class="preview-img hidden" alt="Selected crop leaf preview" />
+            <img id="previewImage" class="preview-img hidden" alt="Selected crop leaf preview" data-i18n-alt="selectedPhotoAlt" />
           </div>
 
           <p id="statusMessage" class="status-message hidden" role="alert"></p>
+          <button type="button" id="openGuideBtn" class="btn btn-secondary btn-sm status-action-btn hidden" data-i18n="openGuideBtn">
+            Open Offline Guide
+          </button>
 
           <div class="button-stack">
             <label for="photoInput" class="btn btn-secondary" data-i18n="choosePhotoBtn">
@@ -87,10 +93,26 @@
         </section>
 
         <section class="card result-card hidden" id="resultCard" aria-labelledby="resultHeading" aria-live="polite">
-          <div class="section-head">
-            <span class="section-kicker section-kicker-sage">02</span>
-            <h2 id="resultHeading" data-i18n="resultTitle">Diagnosis Result</h2>
+          <div class="result-header-row">
+            <div class="section-head">
+              <span class="section-kicker section-kicker-sage">02</span>
+              <h2 id="resultHeading" data-i18n="resultTitle">Diagnosis Result</h2>
+            </div>
+            <button type="button" id="speakResultBtn" class="btn btn-secondary btn-sm speak-btn" aria-pressed="false" aria-label="Read result aloud">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <span id="speakResultLabel" data-i18n="listenBtn">Listen</span>
+            </button>
           </div>
+
+          <p id="resultVoiceStatus" class="voice-status result-voice-status hidden" role="status" aria-live="polite"></p>
+
+          <p id="unclearImageBanner" class="unclear-banner hidden" role="alert" data-i18n="unclearImageBanner">
+            This photo looks unclear or may not show a leaf clearly. Please retake in bright daylight, close to one leaf.
+          </p>
 
           <div class="result-grid">
             <div class="result-item">
@@ -113,9 +135,60 @@
             <p class="info-text" id="resApplicationTip">—</p>
           </div>
 
+          <div class="weather-panel" id="weatherPanel" role="group" aria-labelledby="weatherHeading">
+            <div class="weather-head">
+              <h3 class="info-heading" id="weatherHeading" data-i18n="weatherTitle">When to apply</h3>
+              <button type="button" id="weatherLocateBtn" class="btn btn-secondary btn-sm weather-locate-btn">
+                <span data-i18n="weatherUseLocation">Use my location</span>
+              </button>
+            </div>
+            <p class="weather-intro" data-i18n="weatherIntro">Check rain, heat and wind before applying fertilizer or spraying.</p>
+            <form class="weather-search-form" id="weatherSearchForm">
+              <label for="weatherCityInput" class="sr-only" data-i18n="weatherCityPlaceholder">Enter town or city</label>
+              <input
+                type="search"
+                id="weatherCityInput"
+                class="text-input"
+                data-i18n-placeholder="weatherCityPlaceholder"
+                placeholder="Enter town or city"
+                autocomplete="off"
+                maxlength="100"
+                enterkeyhint="search"
+              />
+              <button type="submit" id="weatherCheckBtn" class="btn btn-secondary weather-search-btn">
+                <span data-i18n="weatherCheckBtn">Check weather</span>
+              </button>
+            </form>
+            <p id="weatherStatus" class="voice-status weather-status hidden" role="status" aria-live="polite"></p>
+            <div id="weatherResult" class="weather-result hidden">
+              <p id="weatherAdvice" class="weather-advice" aria-live="polite"></p>
+              <p id="weatherPlace" class="weather-place"></p>
+              <h4 class="weather-forecast-title" data-i18n="weatherForecastTitle">Next 3 days</h4>
+              <div id="weatherDays" class="weather-days"></div>
+              <p class="weather-note" data-i18n="weatherNote">Forecast: Open-Meteo. Guidance only — check the sky and local advice before applying.</p>
+            </div>
+            <p id="weatherFallback" class="weather-fallback hidden" data-i18n="weatherFallbackTip">Without a forecast, apply only when rain is unlikely for a few hours and the wind is calm.</p>
+          </div>
+
           <div class="info-block">
             <h3 class="info-heading" data-i18n="labelSimpleExplanation">Simple Explanation</h3>
             <p class="info-text" id="resSimpleExplanation">—</p>
+          </div>
+
+          <div class="result-share-row">
+            <a
+              id="shareResultBtn"
+              class="btn btn-whatsapp"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                <path d="M9.5 9.2c.3 1.4 1.2 2.8 2.4 3.9 1.1 1 2.2 1.6 3.1 1.8.4.1.8-.1 1-.5l.3-.5c.1-.3 0-.6-.2-.8l-1.3-.9c-.2-.1-.5-.1-.7 0l-.5.4c-.2.1-.5.1-.7 0a7.6 7.6 0 0 1-2.1-2.1c-.1-.2-.1-.5 0-.7l.4-.5c.1-.2.1-.5 0-.7l-.9-1.3c-.2-.2-.5-.3-.8-.2l-.5.3c-.4.2-.6.6-.5 1z"/>
+              </svg>
+              <span data-i18n="shareWhatsappBtn">Share on WhatsApp</span>
+            </a>
           </div>
         </section>
 
@@ -128,7 +201,7 @@
             Tap a quick question or type your own to get simple follow-up advice.
           </p>
 
-          <div class="chip-group" id="quickChips" role="group" aria-label="Quick questions">
+          <div class="chip-group" id="quickChips" role="group" aria-label="Quick questions" data-i18n-aria-label="quickQuestionsLabel">
             <button type="button" class="chip" data-topic="when_to_apply" data-i18n="chipWhenToApply">
               When should I apply?
             </button>
@@ -154,11 +227,32 @@
               data-i18n-placeholder="chatInputPlaceholder"
               placeholder="Ask a follow-up question…"
               autocomplete="off"
+              maxlength="1000"
+              enterkeyhint="send"
             />
+            <button
+              type="button"
+              id="micBtn"
+              class="btn btn-secondary chat-mic-btn hidden"
+              aria-pressed="false"
+              aria-label="Speak your question"
+              title="Speak your question"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </button>
             <button type="submit" id="sendChatBtn" class="btn btn-primary chat-send-btn" data-i18n="sendBtn">
               Send
             </button>
           </form>
+
+          <p id="voiceStatus" class="voice-status hidden" role="status" aria-live="polite"></p>
+          <button type="button" id="chatGuideBtn" class="btn btn-secondary btn-sm status-action-btn chat-guide-btn hidden" data-i18n="openGuideBtn">
+            Open Offline Guide
+          </button>
         </section>
 
         <aside class="disclaimer" role="note">
@@ -186,12 +280,16 @@
               id="guideSearchInput"
               class="text-input search-input"
               data-i18n-placeholder="guideSearchPlaceholder"
+              data-i18n-aria-label="guideSearchPlaceholder"
+              aria-label="Search fertilizer, crop, or symptom…"
               placeholder="Search fertilizer, crop, or symptom…"
               autocomplete="off"
+              maxlength="100"
+              enterkeyhint="search"
             />
           </div>
 
-          <div class="filter-strip" id="guideFilters" role="group" aria-label="Fertilizer categories">
+          <div class="filter-strip" id="guideFilters" role="group" aria-label="Fertilizer categories" data-i18n-aria-label="fertilizerCategoriesLabel">
             <button type="button" class="chip chip-sm active" data-filter="all" data-i18n="filterAll">All</button>
             <button type="button" class="chip chip-sm" data-filter="nitrogen" data-i18n="filterNitrogen">Nitrogen</button>
             <button type="button" class="chip chip-sm" data-filter="phosphorus" data-i18n="filterPhosphorus">Phosphorus</button>
@@ -228,7 +326,7 @@
       </footer>
     </main>
 
-    <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+    <nav class="bottom-nav" role="tablist" aria-label="Main navigation" data-i18n-aria-label="mainNavLabel">
       <button type="button" id="tabBtnCheck" class="nav-tab active" role="tab" aria-selected="true" aria-controls="panelCheck" data-tab="check">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
