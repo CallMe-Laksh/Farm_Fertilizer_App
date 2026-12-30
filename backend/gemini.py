@@ -10,7 +10,8 @@ import time
 load_dotenv()
 
 client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
+    api_key=os.getenv("GEMINI_API_KEY"),
+    http_options=types.HttpOptions(timeout=18000)
 )
 
 language_names = {
@@ -153,9 +154,9 @@ def ask_gemini(question, language, diagnosis=None):
     )
 
     prompt = f"""
-    You are FARMER AI, created by ryze, valt, rabin, and themamba.
+    You are Spruce AI, a practical agricultural assistant.
 
-    Act as an agricultural intelligence assistant.
+    Help farmers with clear, useful answers.
 
     Answer the following question entirely in
     {language_names[language]}.
@@ -165,6 +166,8 @@ def ask_gemini(question, language, diagnosis=None):
     Use clear, understandable language.
     Do not switch to English unless requested.
     If the user's question is unclear or garbled, politely ask them to clarify it in simple words.
+    If asked about fertilizer quantity or dosage, give only general guidance and tell the farmer
+    to follow the product label or local agriculture officer's advice. Do not invent exact amounts.
 
     Question: {question}
     """
@@ -188,8 +191,7 @@ def analyze_crop_gemini(image, mime_type, question, language="en"):
     )
 
     prompt = f"""
-    You are FARMER AI, an agricultural assistant created by
-    ryze, valt, rabin, and themamba.
+    You are Spruce AI, a practical agricultural assistant.
 
     Help farmers understand their crops, identify possible
     plant problems, and make better farming decisions.
